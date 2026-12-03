@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: FSearch 0.1beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
-"PO-Revision-Date: 2026-12-02 17:56+0000\n"
+"PO-Revision-Date: 2026-12-04 10:51+0000\n"
 "Last-Translator: Alexandre <alex-dacosta@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/fsearch/"
 "translations/fr/>\n"
@@ -154,11 +154,11 @@ msgstr "Christian Boxdörfer"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:89
 msgid "DB rewrite"
-msgstr ""
+msgstr "Réécrire la BDD"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:90
 msgid "DB: Add support for filesystem monitoring"
-msgstr ""
+msgstr "BDD : Ajouter le soutien au contrôle du système de fichiers"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:91
 msgid ""
@@ -178,23 +178,25 @@ msgstr "BDD : rendre l'analyse plus efficiente"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:94
 msgid "DB: Store database config in DB file"
-msgstr ""
+msgstr "BDD : Enregistrer les réglages de la BDD dans la BDD"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:95
 msgid "DB: Add checksum to DB file"
-msgstr ""
+msgstr "BDD: Ajouter une somme de contrôle au fichier BDD"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:96
 msgid "Make icon and file info gathering asynchronous (no UI blocking)"
 msgstr ""
+"Permettre une collecte asynchrone d'info des icônes et fichiers (sans "
+"attente)"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:97
 msgid "Reduce memory usage"
-msgstr ""
+msgstr "Réduire l'usage mémoire"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:98
 msgid "Add contextual help for all preferences"
-msgstr ""
+msgstr "Aide contextuelle sur les préférences"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:99
 #, fuzzy
@@ -351,9 +353,8 @@ msgid "Open a new application window"
 msgstr "Ouvrir une nouvelle fenêtre d'application"
 
 #: src/fsearch.c:808
-#, fuzzy
 msgid "Minimize the application window"
-msgstr "Ouvrir une nouvelle fenêtre d'application"
+msgstr "Réduire la fenêtre d'application"
 
 #: src/fsearch.c:809
 msgid "Show the application preferences"
@@ -373,7 +374,7 @@ msgstr "Imprimer les informations sur la version et quitter"
 
 #: src/fsearch_database.c:794
 msgid "Index rescan: applying changes…"
-msgstr ""
+msgstr "Réindexation : appliquer les changements…"
 
 #: src/fsearch_database_file.c:1337
 msgid "Loading folders…"
@@ -391,7 +392,7 @@ msgstr "Tri des résultats…"
 #: src/fsearch_database_preferences_widget.c:162
 #: src/fsearch_database_preferences_widget.c:176
 msgid "Select folder"
-msgstr "Sélectionnez un dossier"
+msgstr "Choisissez un dossier"
 
 #: src/fsearch_database_preferences_widget.c:165
 #: src/fsearch_database_preferences_widget.c:180
@@ -427,9 +428,8 @@ msgid "Basename"
 msgstr ""
 
 #: src/fsearch_database_preferences_widget.c:434
-#, fuzzy
 msgid "Files & Folders"
-msgstr "Dossiers"
+msgstr "Fichiers & dossiers"
 
 #: src/fsearch_database_preferences_widget.c:436 src/fsearch_filter.c:114
 msgid "Files"
@@ -460,7 +460,7 @@ msgstr "Respecter la casse"
 
 #: src/fsearch_database_preferences_widget.c:706
 msgid "Applies To"
-msgstr ""
+msgstr "Applicable à"
 
 #: src/fsearch_database_preferences_widget.c:864 src/fsearch_window.c:759
 #: src/menus.ui:219 src/menus.ui:267
@@ -493,25 +493,23 @@ msgstr ""
 
 #: src/fsearch_database_preferences_widget.ui:191
 msgid "Scan after launch"
-msgstr ""
+msgstr "Analyser au démarrage"
 
 #: src/fsearch_database_preferences_widget.ui:206
-#, fuzzy
 msgid "Stay on one file system"
-msgstr "Système de fichiers unique"
+msgstr "Un seul système de fichiers"
 
 #: src/fsearch_database_preferences_widget.ui:221
 msgid "Rescan every"
-msgstr ""
+msgstr "Réanalyser chaque"
 
 #: src/fsearch_database_preferences_widget.ui:254
 msgid "Hours:"
-msgstr ""
+msgstr "Heures :"
 
 #: src/fsearch_database_preferences_widget.ui:298
-#, fuzzy
 msgid "Minutes:"
-msgstr "minute(s)"
+msgstr "Minutes :"
 
 #: src/fsearch_database_preferences_widget.ui:310
 msgid "30"
@@ -544,10 +542,8 @@ msgstr ""
 "                                "
 
 #: src/fsearch_database_preferences_widget.ui:512
-#, fuzzy
-#| msgid "Restore default filters"
 msgid "Restore default exclude list"
-msgstr "Restaurer les filtres par défaut"
+msgstr "Restaurer la liste d'exclusion par défaut"
 
 #: src/fsearch_database_preferences_widget.ui:541
 msgid "Exclude hidden files and folders"
@@ -576,12 +572,9 @@ msgid "Failed to get application information"
 msgstr "Échec de l’obtention des informations de l’application"
 
 #: src/fsearch_file_utils.c:384 src/fsearch_file_utils.c:515
-#, fuzzy
-#| msgctxt "Will be followed by the path of the folder."
-#| msgid "Error while opening folder"
 msgctxt "Will be followed by the file path."
 msgid "Error when opening file"
-msgstr "Erreur lors de l’ouverture du dossier"
+msgstr "Erreur à l’ouverture du fichier"
 
 #: src/fsearch_file_utils.c:386 src/fsearch_file_utils.c:517
 msgid "No default application registered"
@@ -1656,19 +1649,21 @@ msgid ""
 "The search was cancelled before it finished.\n"
 "<b>These results are incomplete.</b>"
 msgstr ""
+"Interruption de la recherche.\n"
+"<b>Ces résultats sont incomplets.</b>"
 
 #: src/fsearch_statusbar.ui:756
 msgid "PARTIAL"
-msgstr ""
+msgstr "PARTIEL"
 
 #: src/fsearch_welcome_dialog.ui:26
 msgid "What's New in FSearch"
-msgstr ""
+msgstr "Nouveautés FSearch"
 
 #: src/fsearch_welcome_dialog.ui:79
 msgid ""
 "<span size=\"xx-large\" weight=\"bold\">What's New in FSearch 0.3</span>"
-msgstr ""
+msgstr "<span size=\"xx-large\" weight=\"bold\">Nouveautés FSearch 0.3</span>"
 
 #: src/fsearch_welcome_dialog.ui:149
 msgid "<big><b>File System Monitoring</b></big>"
