@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: FSearch 0.1beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
-"PO-Revision-Date: 2026-12-04 10:51+0000\n"
+"PO-Revision-Date: 2026-12-06 20:51+0000\n"
 "Last-Translator: Alexandre <alex-dacosta@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/fsearch/"
 "translations/fr/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: data/io.github.cboxdoerfer.FSearch.desktop.in.in:4 src/main.c:35
 msgid "FSearch"
@@ -165,6 +165,8 @@ msgid ""
 "DB: Allow files and folders to be excluded based on fixed patterns, "
 "wildcards or regular expressions"
 msgstr ""
+"BDD : Exclure fichiers ou dossiers en se basant sur des modèles fixes, des "
+"caractères génériques ou des expressions régulières"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:92
 msgid ""
@@ -416,7 +418,7 @@ msgstr "Prise en charge des caractères génériques"
 
 #: src/fsearch_database_preferences_widget.c:393
 msgid "Regex"
-msgstr ""
+msgstr "Expressions régulières"
 
 #: src/fsearch_database_preferences_widget.c:414
 #, fuzzy
@@ -446,7 +448,7 @@ msgstr "Actif"
 
 #: src/fsearch_database_preferences_widget.c:640
 msgid "Pattern"
-msgstr ""
+msgstr "Modèle"
 
 #: src/fsearch_database_preferences_widget.c:694 src/fsearch_window.c:773
 #: src/menus.ui:275
@@ -1687,10 +1689,13 @@ msgid "<big><b>Folder-Specific Rescan Schedules</b></big>"
 msgstr ""
 
 #: src/fsearch_welcome_dialog.ui:246
+#, fuzzy
 msgid ""
 "You can now configure automatic update intervals for individual folders "
 "independently and tailored to each distinct location."
 msgstr ""
+"Vous pouvez maintenant configurer des périodes d'actualisation automatiques "
+"pour des dossiers individuels de façon indépendante et adaptée à chaque lieu."
 
 #: src/fsearch_welcome_dialog.ui:309
 msgid "<big><b>Improved Exclude Rules</b></big>"
