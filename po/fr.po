@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: FSearch 0.1beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
-"PO-Revision-Date: 2026-12-06 20:51+0000\n"
+"PO-Revision-Date: 2026-12-08 20:51+0000\n"
 "Last-Translator: Alexandre <alex-dacosta@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/fsearch/"
 "translations/fr/>\n"
@@ -180,11 +180,11 @@ msgstr "BDD : rendre l'analyse plus efficiente"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:94
 msgid "DB: Store database config in DB file"
-msgstr "BDD : Enregistrer les réglages de la BDD dans la BDD"
+msgstr "BDD : Enregistrer les réglages de la BDD <i>dans</i> la BDD"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:95
 msgid "DB: Add checksum to DB file"
-msgstr "BDD: Ajouter une somme de contrôle au fichier BDD"
+msgstr "BDD : Ajouter la somme de contrôle au fichier BDD"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:96
 msgid "Make icon and file info gathering asynchronous (no UI blocking)"
@@ -201,12 +201,10 @@ msgid "Add contextual help for all preferences"
 msgstr "Aide contextuelle sur les préférences"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:99
-#, fuzzy
-#| msgid "and tons of bug fixes, translation updates and smaller improvements"
 msgid "Numerous bug fixes and stability and performance improvements"
 msgstr ""
-"et des tonnes de corrections de bogues, de mises à jour de traduction et de "
-"petites améliorations"
+"De nombreuses corrections de bogues, des améliorations de stabilité et "
+"d'efficacité"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:106
 msgid "New search engine"
@@ -409,25 +407,23 @@ msgstr "_Sélectionner"
 
 #: src/fsearch_database_preferences_widget.c:389
 msgid "Literal"
-msgstr ""
+msgstr "Terme"
 
 #: src/fsearch_database_preferences_widget.c:391
-#, fuzzy
 msgid "Wildcard"
-msgstr "Prise en charge des caractères génériques"
+msgstr "Caractères génériques"
 
 #: src/fsearch_database_preferences_widget.c:393
 msgid "Regex"
 msgstr "Expressions régulières"
 
 #: src/fsearch_database_preferences_widget.c:414
-#, fuzzy
 msgid "Full Path"
-msgstr "Chemin d'accès"
+msgstr "Chemin d'accès complet"
 
 #: src/fsearch_database_preferences_widget.c:416
 msgid "Basename"
-msgstr ""
+msgstr "Nom du fichier"
 
 #: src/fsearch_database_preferences_widget.c:434
 msgid "Files & Folders"
@@ -458,7 +454,7 @@ msgstr "Type"
 #: src/fsearch_database_preferences_widget.c:700
 #, fuzzy
 msgid "Match"
-msgstr "Respecter la casse"
+msgstr "Faire correspondre"
 
 #: src/fsearch_database_preferences_widget.c:706
 msgid "Applies To"
@@ -475,19 +471,14 @@ msgstr "Saisissez le chemin…"
 
 #: src/fsearch_database_preferences_widget.ui:97
 #: src/fsearch_database_preferences_widget.ui:372
-#, fuzzy
 msgid ""
 "Add path to be included in\n"
 "                                            database\n"
 "                                        "
 msgstr ""
-"<b>Ajouter un dossier à la base de données :</b>\n"
-"\n"
-"                      Ce bouton ouvre une boîte de dialogue dans laquelle "
-"vous pouvez sélectionner un dossier que vous souhaitez inclure dans la base "
-"de données pour\n"
-"                      recherche.\n"
-"                    "
+"Ajouter le chemin à inclure dans\n"
+"la base de données\n"
+"                                        "
 
 #: src/fsearch_database_preferences_widget.ui:176
 msgid "Attempt to monitor"
@@ -531,8 +522,8 @@ msgid ""
 "Add exclude rule\n"
 "                                                "
 msgstr ""
-"Ajouter le chemin d’accès à inclure dans la base de données\n"
-"                                "
+"Ajouter une règle d'exclusion\n"
+"                                                "
 
 #: src/fsearch_database_preferences_widget.ui:495
 #, fuzzy
@@ -540,8 +531,8 @@ msgid ""
 "Remove selected path\n"
 "                                                "
 msgstr ""
-"Ajouter le chemin d’accès à inclure dans la base de données\n"
-"                                "
+"Supprimer le chemin sélectionné\n"
+"                                                "
 
 #: src/fsearch_database_preferences_widget.ui:512
 msgid "Restore default exclude list"
@@ -558,7 +549,7 @@ msgstr "Exclure"
 #: src/fsearch_file_utils.c:163
 msgctxt "Will be followed by the path of the file."
 msgid "Error when removing file"
-msgstr "Erreur lors de la suppression du fichier"
+msgstr "Erreur lors à la suppression du fichier"
 
 #: src/fsearch_file_utils.c:165
 msgid "Failed to get path"
@@ -585,7 +576,7 @@ msgstr "Aucune application par défaut enregistrée"
 #: src/fsearch_file_utils.c:536
 msgctxt "Will be followed by the path of the folder."
 msgid "Error when opening parent folder"
-msgstr "Erreur lors de l’ouverture du dossier parent"
+msgstr "Erreur à l’ouverture du dossier parent"
 
 #: src/fsearch_file_utils.c:538
 msgid "Failed to get parent path"
@@ -594,7 +585,7 @@ msgstr "Échec de l’obtention du chemin parent"
 #: src/fsearch_file_utils.c:542
 msgctxt "Will be followed by the path of the folder."
 msgid "Error while opening folder"
-msgstr "Erreur lors de l’ouverture du dossier"
+msgstr "Erreur à l’ouverture du dossier"
 
 #: src/fsearch_file_utils.c:545
 msgid "Failed to build open command"
@@ -994,7 +985,6 @@ msgstr ""
 "forcent la fenêtre à avoir une taille différente."
 
 #: src/fsearch_preferences.ui:932
-#, fuzzy
 msgid ""
 "<b>Behaviour after successfully opening a file:</b>\n"
 "\n"
@@ -1010,13 +1000,13 @@ msgid ""
 "\t• <b>keyboard shortcuts or menu entries</b> and/or\n"
 "\t• <b>mouse click</b>"
 msgstr ""
-"<b>Comportement après l'ouverture réussie d'un fichier :</b>\n"
+"<b>Comportement après l'ouverture réussie d'un fichier :</b>\n"
 "\n"
 "Lorsqu'un fichier/dossier a été ouvert avec succès, l'une des actions "
-"suivantes peut être effectuée :\n"
-"\t• <b>Rien :</b> Rien ne se passe.\n"
-"\t• <b>Réduire :</b> La fenêtre FSearch est réduite.\n"
-"\t• <b>Fermer :</b> Quitter FSearch.\n"
+"suivantes peut être effectuée :\n"
+"\t• <b>Rien :</b> Rien ne se passe.\n"
+"\t• <b>Réduire :</b> La fenêtre FSearch est réduite.\n"
+"\t• <b>Fermer :</b> Quitter FSearch.\n"
 "\n"
 "Vous pouvez configurer si ces actions doivent être déclenchées lorsque le "
 "fichier a été ouvert avec\n"
@@ -1300,6 +1290,10 @@ msgid ""
 "If enabled, this folder is rescanned every time FSearch starts, so the "
 "database reflects any changes made while FSearch wasn't running."
 msgstr ""
+"<b>Analyser au démarrage :</b>\n"
+"\n"
+"Si activé, ce dossier sera analysé à chaque démarrage d'FSearch. Ainsi, la "
+"base de données reflétera tout changement survenu quand FSearch était arrêté."
 
 #: src/fsearch_preferences.ui:1311
 msgid ""
@@ -1342,27 +1336,28 @@ msgid ""
 msgstr ""
 
 #: src/fsearch_preferences.ui:1370
+#, fuzzy
 msgid ""
 "<b>Add exclude rule:</b>\n"
 "\n"
 "This adds a new, empty rule to the list. Edit its Pattern, Type, Match and "
 "Applies To columns to control what gets excluded from the database."
 msgstr ""
+"<b>Ajouter une règle d'exclusion :</b>\n"
+"\n"
+"Ajoute une règle vierge à la liste. Modifier <i>modèle</i>, <i>type</i>, ou "
+"<i>correspondance</i>, et appliquer aux colonnes pour contrôler ce qui doit "
+"être exclu de la base de données."
 
 #: src/fsearch_preferences.ui:1387
-#, fuzzy
-#| msgid ""
-#| "<b>Remove selected row:</b>\n"
-#| "\n"
-#| "This removes the selected folder from the list of excluded folders."
 msgid ""
 "<b>Remove selected row:</b>\n"
 "\n"
 "This removes the selected rule from the list of exclude rules."
 msgstr ""
-"<b>Supprimer la ligne sélectionnée :</b>\n"
+"<b>Supprimer la ligne sélectionnée :</b>\n"
 "\n"
-"Ceci retire le dossier sélectionné de la liste des dossiers exclus."
+"Retire la règle sélectionnée de la liste des règles d'exclusions."
 
 #: src/fsearch_preferences.ui:1404
 #, fuzzy
@@ -1432,7 +1427,7 @@ msgid ""
 "<i><tt>fsearch --update-database</tt></i>"
 msgstr ""
 "<b>Mettre à jour périodiquement la base de données à un intervalle de temps "
-"spécifique :</b>\n"
+"donné :</b>\n"
 "\n"
 "Si cette option est activée, tant que FSearch est en cours d'exécution, la "
 "base de données sera mise à jour périodiquement avec l'intervalle de temps "
@@ -1443,7 +1438,7 @@ msgstr ""
 "les minuteries Cron ou Systemd pour déclencher périodiquement la mise à jour "
 " :\n"
 "\n"
-"<i> <tt> fsearch --update-database </tt> </i>"
+"<i> <tt>fsearch --update-database</tt> </i>"
 
 #: src/fsearch_preferences.ui:1491
 msgid ""
@@ -1669,7 +1664,7 @@ msgstr "<span size=\"xx-large\" weight=\"bold\">Nouveautés FSearch 0.3</span>"
 
 #: src/fsearch_welcome_dialog.ui:149
 msgid "<big><b>File System Monitoring</b></big>"
-msgstr ""
+msgstr "<big><b>Contrôle du système de fichiers</b></big>"
 
 #: src/fsearch_welcome_dialog.ui:163
 msgid ""
@@ -1694,7 +1689,7 @@ msgid ""
 "You can now configure automatic update intervals for individual folders "
 "independently and tailored to each distinct location."
 msgstr ""
-"Vous pouvez maintenant configurer des périodes d'actualisation automatiques "
+"Vous pouvez maintenant configurer des périodes d'actualisation automatique "
 "pour des dossiers individuels de façon indépendante et adaptée à chaque lieu."
 
 #: src/fsearch_welcome_dialog.ui:309
@@ -1807,22 +1802,22 @@ msgid "Select a Filter"
 msgstr "Sélectionner un filtre"
 
 #: src/fsearch_window_actions.c:110
-#, fuzzy, c-format
+#, c-format
 msgid "Do you really want to open %'d file?"
 msgid_plural "Do you really want to open %'d files?"
-msgstr[0] "Voulez-vous vraiment ourvrir %d fichier(s) ?"
-msgstr[1] "Voulez-vous vraiment ourvrir %d fichier(s) ?"
+msgstr[0] "Voulez-vous vraiment ouvrir %d fichier ?"
+msgstr[1] "Voulez-vous vraiment ouvrir %d fichiers ?"
 
 #: src/fsearch_window_actions.c:115
 msgid "Opening Files…"
 msgstr "Ouverture des fichiers…"
 
 #: src/fsearch_window_actions.c:198
-#, fuzzy, c-format
+#, c-format
 msgid "Do you really want to remove %'d file?"
 msgid_plural "Do you really want to remove %'d files?"
-msgstr[0] "Voulez-vous vraiment supprimer %d fichier(s) ?"
-msgstr[1] "Voulez-vous vraiment supprimer %d fichier(s) ?"
+msgstr[0] "Supprimer %d fichier ?"
+msgstr[1] "Supprimer %d fichiers ?"
 
 #: src/fsearch_window_actions.c:205
 msgid "Deleting files…"
@@ -1838,11 +1833,11 @@ msgid "Something went wrong."
 msgstr "Quelque chose s’est mal passé."
 
 #: src/fsearch_window_actions.c:263
-#, fuzzy, c-format
+#, c-format
 msgid "Do you really want to open %'d file property window?"
 msgid_plural "Do you really want to open %'d file property windows?"
-msgstr[0] "Voulez-vous vraiment ouvrir %d fenêtre(s) de propriétés ?"
-msgstr[1] "Voulez-vous vraiment ouvrir %d fenêtre(s) de propriétés ?"
+msgstr[0] "Voulez-vous vraiment ouvrir %d fenêtre de propriétés ?"
+msgstr[1] "Voulez-vous vraiment ouvrir %d fenêtres de propriétés ?"
 
 #: src/fsearch_window_actions.c:270
 msgid "Opening file properties…"
