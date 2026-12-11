@@ -433,6 +433,11 @@ fsearch_window_action_move_to_trash(GSimpleAction *action, GVariant *variant, gp
 }
 
 static void
+fsearch_window_action_rename(GSimpleAction *action, GVariant *variant, gpointer user_data) {
+    fsearch_application_window_start_rename(FSEARCH_APPLICATION_WINDOW(user_data));
+}
+
+static void
 fsearch_window_action_delete(GSimpleAction *action, GVariant *variant, gpointer user_data) {
     fsearch_delete_selection(action, variant, true, user_data);
 }
@@ -1093,6 +1098,7 @@ static GActionEntry FsearchWindowActions[] = {
     {"file_properties", fsearch_window_action_file_properties},
     {"move_to_trash", fsearch_window_action_move_to_trash},
     {"delete_selection", fsearch_window_action_delete},
+    {"rename", fsearch_window_action_rename},
     {"select_all", fsearch_window_action_select_all},
     {"deselect_all", fsearch_window_action_deselect_all},
     {"invert_selection", fsearch_window_action_invert_selection},
@@ -1141,6 +1147,7 @@ fsearch_window_actions_update(FsearchApplicationWindow *self) {
     action_set_enabled(group, "delete_selection", FALSE);
     action_set_enabled(group, "file_properties", has_file_manager_on_bus && num_rows_selected >= 1 ? TRUE : FALSE);
     action_set_enabled(group, "move_to_trash", num_rows_selected);
+    action_set_enabled(group, "rename", num_rows_selected == 1);
     action_set_enabled(group, "open", num_rows_selected);
     action_set_enabled(group, "open_with", num_rows_selected >= 1 ? TRUE : FALSE);
     action_set_enabled(group, "open_with_other", num_rows_selected >= 1 ? TRUE : FALSE);

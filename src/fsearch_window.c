@@ -30,9 +30,13 @@
 #include "fsearch_listview_popup.h"
 #include "fsearch_result_view.h"
 #include "fsearch_statusbar.h"
+#include "fsearch_ui_utils.h"
 #include "fsearch_window.h"
 #include "fsearch_window_actions.h"
 #include <glib/gi18n.h>
+#include <glib/gstdio.h>
+
+#include <errno.h>
 
 struct _FsearchApplicationWindow {
     GtkApplicationWindow parent_instance;
@@ -58,6 +62,12 @@ struct _FsearchApplicationWindow {
     GtkWidget *main_database_overlay_stack;
     GtkWidget *main_result_overlay;
     GtkWidget *main_search_overlay_stack;
+
+    GtkWidget *rename_popover;
+    GtkWidget *rename_entry;
+    GtkWidget *rename_error_label;
+    char *rename_old_path;
+    char *rename_parent_path;
 
     GtkWidget *statusbar;
 
@@ -382,6 +392,9 @@ fsearch_application_window_finalize(GObject *object) {
         self->apply_overlay_timeout_id = 0;
     }
     g_clear_pointer(&self->active_filter_name, free);
+    if (self->rename_popover) {
+        gtk_widget_destroy(self->rename_popover);
+    }
     g_clear_pointer(&self->result_view, fsearch_result_view_free);
     g_clear_pointer(&self->work_search, fsearch_database_work_unref);
     g_clear_pointer(&self->work_sort, fsearch_database_work_unref);
@@ -596,6 +609,225 @@ on_fsearch_list_view_popup(FsearchListView *view, gpointer user_data) {
     return listview_popup_menu(user_data, win->db, win_id);
 }
 
+static void
+fsearch_window_rename_reset(FsearchApplicationWindow *win) {
+    win->rename_popover = NULL;
+    win->rename_entry = NULL;
+    win->rename_error_label = NULL;
+    g_clear_pointer(&win->rename_old_path, g_free);
+    g_clear_pointer(&win->rename_parent_path, g_free);
+}
+
+static void
+on_rename_popover_destroy(GtkWidget *widget, gpointer user_data) {
+    FsearchApplicationWindow *win = user_data;
+    if (win->rename_popover == widget) {
+        fsearch_window_rename_reset(win);
+    }
+}
+
+static void
+on_rename_popover_closed(GtkPopover *popover, gpointer user_data) {
+    // Dismissed by pressing Escape or by clicking outside of the popover.
+    gtk_widget_destroy(GTK_WIDGET(popover));
+}
+
+static void
+fsearch_window_rename_show_error(FsearchApplicationWindow *win, const char *message) {
+    if (!win->rename_error_label) {
+        return;
+    }
+    gtk_label_set_text(GTK_LABEL(win->rename_error_label), message);
+    gtk_widget_show(win->rename_error_label);
+}
+
+static void
+on_rename_entry_changed(GtkEditable *editable, gpointer user_data) {
+    FsearchApplicationWindow *win = user_data;
+    if (win->rename_error_label) {
+        gtk_widget_hide(win->rename_error_label);
+    }
+}
+
+static gboolean
+fsearch_window_rename_perform(FsearchApplicationWindow *win, gchar **error_message) {
+    g_return_val_if_fail(win->rename_entry, FALSE);
+    g_return_val_if_fail(win->rename_old_path, FALSE);
+    g_return_val_if_fail(win->rename_parent_path, FALSE);
+
+    g_autofree gchar *new_name = g_strdup(gtk_entry_get_text(GTK_ENTRY(win->rename_entry)));
+
+    if (!new_name[0]) {
+        *error_message = g_strdup(_("The name must not be empty."));
+        return FALSE;
+    }
+    if (strchr(new_name, '/')) {
+        *error_message = g_strdup(_("The name must not contain a slash."));
+        return FALSE;
+    }
+    if (!g_strcmp0(new_name, ".") || !g_strcmp0(new_name, "..")) {
+        *error_message = g_strdup(_("This name is not allowed."));
+        return FALSE;
+    }
+
+    g_autofree gchar *new_path = g_build_filename(win->rename_parent_path, new_name, NULL);
+    if (!g_strcmp0(new_path, win->rename_old_path)) {
+        // Nothing changed, just close the popover.
+        return TRUE;
+    }
+    if (g_file_test(new_path, G_FILE_TEST_EXISTS) || g_file_test(new_path, G_FILE_TEST_IS_SYMLINK)) {
+        *error_message = g_strdup(_("A file or folder with this name already exists."));
+        return FALSE;
+    }
+    if (g_rename(win->rename_old_path, new_path) != 0) {
+        *error_message = g_strdup_printf(_("Could not rename “%s”: %s"), win->rename_old_path, g_strerror(errno));
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static void
+on_rename_entry_activate(GtkEntry *entry, gpointer user_data) {
+    FsearchApplicationWindow *win = user_data;
+    if (!win->rename_popover) {
+        return;
+    }
+
+    g_autofree gchar *error_message = NULL;
+    if (!fsearch_window_rename_perform(win, &error_message)) {
+        if (error_message) {
+            fsearch_window_rename_show_error(win, error_message);
+        }
+        return;
+    }
+    gtk_popover_popdown(GTK_POPOVER(win->rename_popover));
+}
+
+static gboolean
+on_rename_entry_key_press(GtkWidget *widget, GdkEventKey *event, gpointer user_data) {
+    FsearchApplicationWindow *win = user_data;
+    if (!win->rename_popover) {
+        return GDK_EVENT_PROPAGATE;
+    }
+    switch (event->keyval) {
+    case GDK_KEY_Escape:
+        gtk_popover_popdown(GTK_POPOVER(win->rename_popover));
+        return GDK_EVENT_STOP;
+    case GDK_KEY_KP_Enter:
+        on_rename_entry_activate(GTK_ENTRY(widget), win);
+        return GDK_EVENT_STOP;
+    default:
+        return GDK_EVENT_PROPAGATE;
+    }
+}
+
+void
+fsearch_application_window_start_rename(FsearchApplicationWindow *win) {
+    g_assert(FSEARCH_IS_APPLICATION_WINDOW(win));
+
+    if (!win->result_view || !win->result_view->list_view) {
+        return;
+    }
+    if (win->rename_popover) {
+        gtk_widget_grab_focus(win->rename_entry);
+        return;
+    }
+    if (fsearch_application_window_get_num_selected(win) != 1) {
+        // Bulk renaming isn't supported, and a stale cursor without a selection is ignored.
+        gtk_widget_error_bell(GTK_WIDGET(win));
+        return;
+    }
+
+    FsearchListView *list_view = win->result_view->list_view;
+    const gint row = fsearch_list_view_get_cursor(list_view);
+    if (row < 0 || row >= (gint)fsearch_list_view_get_num_rows(list_view)) {
+        gtk_widget_error_bell(GTK_WIDGET(win));
+        return;
+    }
+
+    GdkRectangle row_rect = {};
+    if (!fsearch_list_view_get_row_name_rect(list_view, row, &row_rect)) {
+        gtk_widget_error_bell(GTK_WIDGET(win));
+        return;
+    }
+
+    g_autoptr(FsearchDatabaseEntryInfo) info = NULL;
+    if (fsearch_database_try_get_item_info(win->db,
+                                           win->result_view->view_id,
+                                           row,
+                                           FSEARCH_DATABASE_ENTRY_INFO_FLAG_ALL,
+                                           &info)
+            != FSEARCH_RESULT_SUCCESS
+        || !info) {
+        gtk_widget_error_bell(GTK_WIDGET(win));
+        return;
+    }
+
+    GString *name = fsearch_database_entry_info_get_name(info);
+    GString *path = fsearch_database_entry_info_get_path(info);
+    GString *path_full = fsearch_database_entry_info_get_path_full(info);
+    if (!name || !path || !path_full || path->len == 0) {
+        // The path is empty for the root entry of an indexed folder, which must not be renamed.
+        gtk_widget_error_bell(GTK_WIDGET(win));
+        return;
+    }
+    const gboolean is_folder = fsearch_database_entry_info_get_entry_type(info) == DATABASE_ENTRY_TYPE_FOLDER;
+
+    GtkWidget *popover = gtk_popover_new(GTK_WIDGET(list_view));
+    gtk_popover_set_position(GTK_POPOVER(popover), GTK_POS_BOTTOM);
+    gtk_popover_set_constrain_to(GTK_POPOVER(popover), GTK_POPOVER_CONSTRAINT_WINDOW);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 6);
+
+    GtkWidget *row_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    GtkWidget *label = gtk_label_new(_("Rename"));
+    GtkWidget *entry = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(entry), 32);
+    gtk_entry_set_text(GTK_ENTRY(entry), name->str);
+    gtk_box_pack_start(GTK_BOX(row_box), label, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row_box), entry, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(box), row_box, TRUE, TRUE, 0);
+
+    GtkWidget *error_label = gtk_label_new(NULL);
+    gtk_label_set_xalign(GTK_LABEL(error_label), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(error_label), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(error_label), 48);
+    gtk_style_context_add_class(gtk_widget_get_style_context(error_label), GTK_STYLE_CLASS_ERROR);
+    gtk_box_pack_start(GTK_BOX(box), error_label, FALSE, FALSE, 0);
+
+    gtk_container_add(GTK_CONTAINER(popover), box);
+    gtk_widget_show_all(box);
+    gtk_widget_hide(error_label);
+
+    win->rename_popover = popover;
+    win->rename_entry = entry;
+    win->rename_error_label = error_label;
+    win->rename_old_path = g_strdup(path_full->str);
+    win->rename_parent_path = g_strdup(path->str);
+
+    g_signal_connect(popover, "closed", G_CALLBACK(on_rename_popover_closed), win);
+    g_signal_connect(popover, "destroy", G_CALLBACK(on_rename_popover_destroy), win);
+    g_signal_connect(entry, "activate", G_CALLBACK(on_rename_entry_activate), win);
+    g_signal_connect(entry, "changed", G_CALLBACK(on_rename_entry_changed), win);
+    g_signal_connect(entry, "key-press-event", G_CALLBACK(on_rename_entry_key_press), win);
+
+    gtk_popover_set_pointing_to(GTK_POPOVER(popover), &row_rect);
+    gtk_popover_popup(GTK_POPOVER(popover));
+    gtk_widget_grab_focus(entry);
+
+    // Preselect the basename, so the extension is kept unless it is edited explicitly.
+    const gint name_len = name->len;
+    GString *extension = fsearch_database_entry_info_get_extension(info);
+    const gint extension_len = extension ? extension->len : 0;
+    if (!is_folder && extension_len > 0 && name_len > extension_len + 1) {
+        gtk_editable_select_region(GTK_EDITABLE(entry), 0, name_len - extension_len - 1);
+    }
+    else {
+        gtk_editable_select_region(GTK_EDITABLE(entry), 0, -1);
+    }
+}
+
 static gboolean
 on_listview_key_press_event(GtkWidget *widget, GdkEvent *event, gpointer user_data) {
     FsearchApplicationWindow *win = user_data;
@@ -647,6 +879,9 @@ on_listview_key_press_event(GtkWidget *widget, GdkEvent *event, gpointer user_da
         switch (keyval) {
         case GDK_KEY_Delete:
             g_action_group_activate_action(group, "move_to_trash", NULL);
+            return GDK_EVENT_STOP;
+        case GDK_KEY_F2:
+            fsearch_application_window_start_rename(win);
             return GDK_EVENT_STOP;
         case GDK_KEY_Return:
         case GDK_KEY_KP_Enter:

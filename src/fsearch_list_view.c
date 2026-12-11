@@ -1,5 +1,7 @@
 #include "fsearch_list_view.h"
 
+#include "fsearch_database_index_properties.h"
+
 #include <cairo.h>
 #include <gdk/gdk.h>
 #include <gdk/gdkkeysyms.h>
@@ -281,6 +283,46 @@ fsearch_list_view_redraw_row(FsearchListView *view, int row_idx) {
         return TRUE;
     }
     return FALSE;
+}
+
+gboolean
+fsearch_list_view_get_row_name_rect(FsearchListView *view, int row_idx, GdkRectangle *rect) {
+    g_return_val_if_fail(FSEARCH_IS_LIST_VIEW(view), FALSE);
+    g_return_val_if_fail(rect, FALSE);
+
+    cairo_rectangle_int_t rec = {};
+    if (!get_row_rect_in_view(view, row_idx, &rec)) {
+        return FALSE;
+    }
+
+    int x = -get_hscroll_pos(view);
+    if (fsearch_list_view_is_text_dir_rtl(view)) {
+        const int columns_width = fsearch_list_view_get_columns_effective_width(view);
+        x += gdk_window_get_width(view->bin_window) - columns_width;
+    }
+
+    FsearchListViewColumn *name_col = NULL;
+    GList *columns = fsearch_list_view_get_columns_for_text_direction(view);
+    for (GList *col = columns; col != NULL; col = col->next) {
+        FsearchListViewColumn *column = col->data;
+        if (!column->visible) {
+            continue;
+        }
+        if (column->type == DATABASE_INDEX_PROPERTY_NAME) {
+            name_col = column;
+            break;
+        }
+        x += column->effective_width;
+    }
+    if (!name_col) {
+        return FALSE;
+    }
+
+    rect->x = x;
+    rect->y = rec.y + view->header_height;
+    rect->width = name_col->effective_width;
+    rect->height = rec.height;
+    return TRUE;
 }
 
 static gint
