@@ -7,7 +7,6 @@
 #include "fsearch_utf.h"
 
 #include <glib.h>
-#include <pango/pango-attributes.h>
 #include <pcre2.h>
 #include <stdbool.h>
 #include <stddef.h>

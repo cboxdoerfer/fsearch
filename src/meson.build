@@ -37,6 +37,7 @@ libfsearch_core_sources = [
     'fsearch_folder_monitor_event.c',
     'fsearch_main_context_utils.c',
     'fsearch_query.c',
+    'fsearch_query_highlights.c',
     'fsearch_query_match_data.c',
     'fsearch_query_matchers.c',
     'fsearch_query_node.c',
@@ -79,12 +80,12 @@ endif
 fsearch_core_deps = [
     cc.find_library('m', required: true),
     dependency('gio-unix-2.0', version: '>= 2.72'),
-    dependency('pango', version: '>= 1.0'),
     dependency('libpcre2-8', version: '>= 10.21'),
     dependency('icu-uc', version: '>= 4.4'),
 ]
 
 fsearch_deps = fsearch_core_deps + [
+    dependency('pango', version: '>= 1.0'),
     dependency('gtk+-3.0', version: '>= 3.24'),
 ]
 

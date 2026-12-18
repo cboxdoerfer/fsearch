@@ -129,31 +129,26 @@ add_path_highlight(FsearchQueryMatchData *match_data, uint32_t start_idx, uint32
     const size_t name_len = strlen(name);
     const size_t path_len = strlen(path);
     const size_t parent_len = path_len - name_len;
+    const uint32_t end_idx = start_idx + needle_len;
 
-    PangoAttribute *pa = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-    pa->start_index = start_idx;
-    if (pa->start_index > parent_len) {
+    if (start_idx > parent_len) {
         // the matching part is only in the file name
-        pa->start_index -= parent_len;
-        pa->end_index = pa->start_index + needle_len;
-        fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_NAME);
-        return;
+        fsearch_query_match_data_add_highlight(match_data,
+                                               DATABASE_INDEX_PROPERTY_NAME,
+                                               start_idx - parent_len,
+                                               end_idx - parent_len);
     }
-    else if (pa->start_index + needle_len > parent_len) {
+    else if (end_idx > parent_len) {
         // the matching part spans across the path and name
-        pa->end_index = G_MAXUINT;
-        fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_PATH);
-        PangoAttribute *pa_name = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-        pa_name->start_index = 0;
-        pa_name->end_index = pa->start_index + needle_len - parent_len;
-        fsearch_query_match_data_add_highlight(match_data, pa_name, DATABASE_INDEX_PROPERTY_NAME);
-        return;
+        fsearch_query_match_data_add_highlight(match_data,
+                                               DATABASE_INDEX_PROPERTY_PATH,
+                                               start_idx,
+                                               FSEARCH_QUERY_HIGHLIGHT_END);
+        fsearch_query_match_data_add_highlight(match_data, DATABASE_INDEX_PROPERTY_NAME, 0, end_idx - parent_len);
     }
     else {
         // the matching part is only in the path name
-        pa->end_index = pa->start_index + needle_len;
-        fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_PATH);
-        return;
+        fsearch_query_match_data_add_highlight(match_data, DATABASE_INDEX_PROPERTY_PATH, start_idx, end_idx);
     }
 }
 
@@ -254,21 +249,24 @@ fsearch_query_matcher_highlight_extension(FsearchQueryNode *node, FsearchQueryMa
     const size_t name_len = strlen(name);
     const size_t ext_len = strlen(ext);
 
-    PangoAttribute *pa_name = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-    pa_name->start_index = name_len - ext_len;
-    pa_name->end_index = G_MAXUINT;
-    fsearch_query_match_data_add_highlight(match_data, pa_name, DATABASE_INDEX_PROPERTY_NAME);
-
-    PangoAttribute *pa_ext = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-    fsearch_query_match_data_add_highlight(match_data, pa_ext, DATABASE_INDEX_PROPERTY_EXTENSION);
+    fsearch_query_match_data_add_highlight(match_data,
+                                           DATABASE_INDEX_PROPERTY_NAME,
+                                           name_len - ext_len,
+                                           FSEARCH_QUERY_HIGHLIGHT_END);
+    fsearch_query_match_data_add_highlight(match_data,
+                                           DATABASE_INDEX_PROPERTY_EXTENSION,
+                                           0,
+                                           FSEARCH_QUERY_HIGHLIGHT_END);
     return 1;
 }
 
 uint32_t
 fsearch_query_matcher_highlight_size(FsearchQueryNode *node, FsearchQueryMatchData *match_data) {
     if (fsearch_query_matcher_size(node, match_data)) {
-        PangoAttribute *pa = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-        fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_SIZE);
+        fsearch_query_match_data_add_highlight(match_data,
+                                               DATABASE_INDEX_PROPERTY_SIZE,
+                                               0,
+                                               FSEARCH_QUERY_HIGHLIGHT_END);
         return 1;
     }
     return 0;
@@ -295,10 +293,7 @@ fsearch_query_matcher_highlight_regex(FsearchQueryNode *node, FsearchQueryMatchD
         const uint32_t start_idx = ovector[2 * i];
         const uint32_t end_idx = ovector[2 * i + 1];
         if (!search_in_path) {
-            PangoAttribute *pa = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-            pa->start_index = start_idx;
-            pa->end_index = end_idx;
-            fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_NAME);
+            fsearch_query_match_data_add_highlight(match_data, DATABASE_INDEX_PROPERTY_NAME, start_idx, end_idx);
         }
         else {
             add_path_highlight(match_data, start_idx, end_idx - start_idx);
@@ -313,11 +308,15 @@ fsearch_query_matcher_highlight_ascii(FsearchQueryNode *node, FsearchQueryMatchD
     const char *haystack = node->haystack_func(match_data);
     if (node->flags & QUERY_FLAG_EXACT_MATCH) {
         if (node->flags & QUERY_FLAG_MATCH_CASE ? !strcmp(haystack, node->needle) : !strcasecmp(haystack, node->needle)) {
-            PangoAttribute *pa = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-            fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_NAME);
+            fsearch_query_match_data_add_highlight(match_data,
+                                                   DATABASE_INDEX_PROPERTY_NAME,
+                                                   0,
+                                                   FSEARCH_QUERY_HIGHLIGHT_END);
             if (search_in_path) {
-                PangoAttribute *pa_path = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-                fsearch_query_match_data_add_highlight(match_data, pa_path, DATABASE_INDEX_PROPERTY_PATH);
+                fsearch_query_match_data_add_highlight(match_data,
+                                                       DATABASE_INDEX_PROPERTY_PATH,
+                                                       0,
+                                                       FSEARCH_QUERY_HIGHLIGHT_END);
             }
             return 1;
         }
@@ -333,10 +332,11 @@ fsearch_query_matcher_highlight_ascii(FsearchQueryNode *node, FsearchQueryMatchD
         add_path_highlight(match_data, dest - haystack, needle_len);
     }
     else {
-        PangoAttribute *pa = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
-        pa->start_index = dest - haystack;
-        pa->end_index = pa->start_index + strlen(node->needle);
-        fsearch_query_match_data_add_highlight(match_data, pa, DATABASE_INDEX_PROPERTY_NAME);
+        const uint32_t start_idx = dest - haystack;
+        fsearch_query_match_data_add_highlight(match_data,
+                                               DATABASE_INDEX_PROPERTY_NAME,
+                                               start_idx,
+                                               start_idx + strlen(node->needle));
     }
     return 1;
 }
