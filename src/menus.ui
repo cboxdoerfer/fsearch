@@ -172,11 +172,9 @@
                 <attribute name="label" translatable="yes">_Open</attribute>
                 <attribute name="action">win.open</attribute>
                 <attribute name="accel">Return</attribute>
-                <attribute name="icon">document-open</attribute>
             </item>
             <submenu id="fsearch_listview_menu_open_with_submenu">
                 <attribute name="label" translatable="yes">Open _With</attribute>
-                <attribute name="icon">document-open</attribute>
                 <section id="fsearch_listview_menu_open_with_mime_section">
                 </section>
                 <!--
@@ -192,7 +190,6 @@
                 <attribute name="label" translatable="yes">_Open Folder</attribute>
                 <attribute name="action">win.open_folder</attribute>
                 <attribute name="accel">&lt;control&gt;Return</attribute>
-                <attribute name="icon">folder-open</attribute>
             </item>
         </section>
         <section id="fsearch_listview_menu_clipboard_section">
@@ -201,14 +198,12 @@
             <attribute name="label" translatable="yes">C_ut</attribute>
             <attribute name="action">win.cut_clipboard</attribute>
             <attribute name="accel">&lt;control&gt;x</attribute>
-            <attribute name="icon">edit-cut</attribute>
           </item>
           -->
             <item>
                 <attribute name="label" translatable="yes">_Copy</attribute>
                 <attribute name="action">win.copy_clipboard</attribute>
                 <attribute name="accel">&lt;control&gt;c</attribute>
-                <attribute name="icon">edit-copy</attribute>
             </item>
             <submenu id="fsearch_listview_menu_copy_as_text">
                 <attribute name="label" translatable="yes">Copy as Text</attribute>
@@ -229,7 +224,6 @@
                 <attribute name="label" translatable="yes">Cu_t</attribute>
                 <attribute name="action">win.cut_clipboard</attribute>
                 <attribute name="accel">&lt;control&gt;x</attribute>
-                <attribute name="icon">edit-cut</attribute>
             </item>
         </section>
         <section id="fsearch_listview_menu_delete_section">
@@ -237,14 +231,12 @@
                 <attribute name="label" translatable="yes">Move to _Trash</attribute>
                 <attribute name="action">win.move_to_trash</attribute>
                 <attribute name="accel">Delete</attribute>
-                <attribute name="icon">user-trash</attribute>
             </item>
             <!--
             <item>
                 <attribute name="label" translatable="yes">_Delete</attribute>
                 <attribute name="action">win.delete_selection</attribute>
                 <attribute name="accel">&lt;shift&gt;Delete</attribute>
-                <attribute name="icon">edit-delete</attribute>
             </item>
             -->
         </section>
@@ -253,7 +245,6 @@
             <item>
                 <attribute name="label" translatable="yes">Properties…</attribute>
                 <attribute name="action">win.file_properties</attribute>
-                <attribute name="icon">document-properties</attribute>
             </item>
             -->
         </section>
