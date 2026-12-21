@@ -105,6 +105,8 @@ static const FsearchKeyData APPLICATIONS_SECTION[] = {
 
 static const FsearchKeyData INTERFACE_SECTION[] = {
     CONF_BOOL(show_base_2_units, false),
+    CONF_INT(date_format, FSEARCH_DATE_FORMAT_ISO),
+    CONF_STR(date_format_custom, NULL),
     CONF_BOOL(highlight_search_terms, true),
     CONF_BOOL(single_click_open, false),
     CONF_BOOL(launch_desktop_files, true),
@@ -835,7 +837,9 @@ config_cmp(FsearchConfig *c1, FsearchConfig *c2) {
         result.search_config_changed = true;
     }
     if (c1->highlight_search_terms != c2->highlight_search_terms || c1->show_listview_icons != c2->show_listview_icons
-        || c1->single_click_open != c2->single_click_open || c1->enable_list_tooltips != c2->enable_list_tooltips) {
+        || c1->single_click_open != c2->single_click_open || c1->enable_list_tooltips != c2->enable_list_tooltips
+        || c1->date_format != c2->date_format
+        || g_strcmp0(c1->date_format_custom, c2->date_format_custom) != 0) {
         result.listview_config_changed = true;
     }
 
@@ -862,6 +866,9 @@ config_copy(FsearchConfig *config) {
     if (config->sort_by) {
         copy->sort_by = g_strdup(config->sort_by);
     }
+    if (config->date_format_custom) {
+        copy->date_format_custom = g_strdup(config->date_format_custom);
+    }
     if (config->includes) {
         copy->includes = fsearch_database_include_manager_copy(config->includes);
     }
@@ -880,6 +887,7 @@ config_free(FsearchConfig *config) {
 
     g_clear_pointer(&config->folder_open_cmd, g_free);
     g_clear_pointer(&config->sort_by, g_free);
+    g_clear_pointer(&config->date_format_custom, g_free);
     g_clear_pointer(&config->filters, fsearch_filter_manager_unref);
     g_clear_object(&config->includes);
     g_clear_object(&config->excludes);
