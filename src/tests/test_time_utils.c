@@ -75,17 +75,28 @@ test_date_formatting(void) {
     time_t t = mktime(&tm_val);
 
     char buf[100];
-    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_YYYY_MM_DD, buf, sizeof(buf));
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_ISO, NULL, buf, sizeof(buf));
     g_assert_cmpstr(buf, ==, "2026-11-10 14:35");
 
-    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_MM_DD_YYYY, buf, sizeof(buf));
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_ISO, "%d/%m/%Y", buf, sizeof(buf));
+    g_assert_cmpstr(buf, ==, "2026-11-10 14:35");
+
+    char expected_locale[100];
+    strftime(expected_locale, sizeof(expected_locale), "%x %X", localtime(&t));
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_LOCALE, NULL, buf, sizeof(buf));
+    g_assert_cmpstr(buf, ==, expected_locale);
+
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_CUSTOM, "%m/%d/%Y %H:%M", buf, sizeof(buf));
     g_assert_cmpstr(buf, ==, "11/10/2026 14:35");
 
-    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_DD_MM_YYYY_SLASH, buf, sizeof(buf));
-    g_assert_cmpstr(buf, ==, "10/11/2026 14:35");
-
-    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_DD_MM_YYYY_DOT, buf, sizeof(buf));
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_CUSTOM, "%d.%m.%Y %H:%M", buf, sizeof(buf));
     g_assert_cmpstr(buf, ==, "10.11.2026 14:35");
+
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_CUSTOM, NULL, buf, sizeof(buf));
+    g_assert_cmpstr(buf, ==, "2026-11-10 14:35");
+
+    fsearch_time_utils_format_time(t, FSEARCH_DATE_FORMAT_CUSTOM, "", buf, sizeof(buf));
+    g_assert_cmpstr(buf, ==, "2026-11-10 14:35");
 }
 
 int

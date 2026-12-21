@@ -45,6 +45,8 @@ struct _FsearchPreferencesDialog {
     GtkToggleButton *highlight_search_terms;
     GtkToggleButton *show_base_2_units;
     GtkComboBox *date_format;
+    GtkEntry *date_format_custom;
+    GtkLabel *date_format_preview;
     GtkComboBox *action_after_file_open;
     GtkToggleButton *action_after_file_open_keyboard;
     GtkToggleButton *action_after_file_open_mouse;
@@ -151,6 +153,11 @@ update_config(FsearchPreferencesDialog *self) {
     self->config->show_dialog_failed_opening = gtk_toggle_button_get_active(self->show_dialog_failed_opening);
 
     self->config->date_format = gtk_combo_box_get_active(self->date_format);
+    const char *custom_format = gtk_entry_get_text(self->date_format_custom);
+    g_clear_pointer(&self->config->date_format_custom, g_free);
+    if (custom_format && custom_format[0] != '\0') {
+        self->config->date_format_custom = g_strdup(custom_format);
+    }
     self->config->action_after_file_open = gtk_combo_box_get_active(self->action_after_file_open);
 
     g_clear_pointer(&self->config->filters, fsearch_filter_manager_unref);
@@ -161,6 +168,40 @@ update_config(FsearchPreferencesDialog *self) {
 
     g_clear_object(&self->config->excludes);
     self->config->excludes = fsearch_database_preferences_widget_get_exclude_manager(self->database_pref_widget);
+}
+
+static void
+update_date_format_preview(FsearchPreferencesDialog *self) {
+    if (!self->date_format || !self->date_format_custom || !self->date_format_preview) {
+        return;
+    }
+
+    int active = gtk_combo_box_get_active(self->date_format);
+    if (active < 0 || active >= N_DATE_FORMATS) {
+        active = FSEARCH_DATE_FORMAT_ISO;
+    }
+    FsearchDateFormat format = (FsearchDateFormat)active;
+    const bool is_custom = (format == FSEARCH_DATE_FORMAT_CUSTOM);
+    gtk_widget_set_sensitive(GTK_WIDGET(self->date_format_custom), is_custom);
+
+    const char *custom_format = gtk_entry_get_text(self->date_format_custom);
+    char formatted[100] = "";
+    fsearch_time_utils_format_time(time(NULL), format, custom_format, formatted, sizeof(formatted));
+
+    g_autofree char *label_text = g_strdup_printf(_("Preview: %s"), formatted);
+    gtk_label_set_text(self->date_format_preview, label_text);
+}
+
+static void
+on_date_format_changed(GtkComboBox *widget, gpointer user_data) {
+    FsearchPreferencesDialog *self = FSEARCH_PREFERENCES_DIALOG(user_data);
+    update_date_format_preview(self);
+}
+
+static void
+on_date_format_custom_changed(GtkEditable *editable, gpointer user_data) {
+    FsearchPreferencesDialog *self = FSEARCH_PREFERENCES_DIALOG(user_data);
+    update_date_format_preview(self);
 }
 
 static void
@@ -264,7 +305,10 @@ fsearch_preferences_dialog_constructed(GObject *object) {
     gtk_toggle_button_set_active(self->hide_results_button, self->config_old->hide_results_on_empty_search);
     gtk_toggle_button_set_active(self->show_dialog_failed_opening, self->config_old->show_dialog_failed_opening);
 
+    gtk_entry_set_text(self->date_format_custom,
+                       self->config_old->date_format_custom ? self->config_old->date_format_custom : "");
     gtk_combo_box_set_active(self->date_format, self->config_old->date_format);
+    update_date_format_preview(self);
     gtk_combo_box_set_active(self->action_after_file_open, self->config_old->action_after_file_open);
 }
 
@@ -310,6 +354,8 @@ fsearch_preferences_dialog_class_init(FsearchPreferencesDialogClass *klass) {
     gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, highlight_search_terms);
     gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, show_base_2_units);
     gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, date_format);
+    gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, date_format_custom);
+    gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, date_format_preview);
     gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, action_after_file_open);
     gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, action_after_file_open_keyboard);
     gtk_widget_class_bind_template_child(widget_class, FsearchPreferencesDialog, action_after_file_open_mouse);
@@ -323,6 +369,8 @@ fsearch_preferences_dialog_class_init(FsearchPreferencesDialogClass *klass) {
 
     gtk_widget_class_bind_template_callback(widget_class, on_help_show);
     gtk_widget_class_bind_template_callback(widget_class, on_help_reset);
+    gtk_widget_class_bind_template_callback(widget_class, on_date_format_changed);
+    gtk_widget_class_bind_template_callback(widget_class, on_date_format_custom_changed);
     gtk_widget_class_bind_template_callback(widget_class, on_action_after_file_open_changed);
 }
 

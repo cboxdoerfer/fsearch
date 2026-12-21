@@ -176,7 +176,11 @@ fsearch_result_view_query_tooltip(FsearchResultView *view,
     case DATABASE_INDEX_PROPERTY_MODIFICATION_TIME: {
         const time_t mtime = fsearch_database_entry_info_get_mtime(info);
         char mtime_formatted[100] = "";
-        fsearch_time_utils_format_time(mtime, config->date_format, mtime_formatted, sizeof(mtime_formatted));
+        fsearch_time_utils_format_time(mtime,
+                                       config->date_format,
+                                       config->date_format_custom,
+                                       mtime_formatted,
+                                       sizeof(mtime_formatted));
         text = g_strdup(mtime_formatted);
         break;
     }
@@ -463,7 +467,11 @@ fsearch_result_view_draw_row(FsearchResultView *result_view,
                 break;
             case DATABASE_INDEX_PROPERTY_MODIFICATION_TIME: {
                 const time_t mtime = fsearch_database_entry_info_get_mtime(info);
-                fsearch_time_utils_format_time(mtime, config->date_format, text_time, sizeof(text_time));
+                fsearch_time_utils_format_time(mtime,
+                                               config->date_format,
+                                               config->date_format_custom,
+                                               text_time,
+                                               sizeof(text_time));
                 text = text_time;
                 break;
             }

@@ -66,6 +66,7 @@ struct _FsearchConfig {
     // Interface
     bool show_base_2_units;
     FsearchDateFormat date_format;
+    char *date_format_custom;
     bool highlight_search_terms;
     bool single_click_open;
     bool launch_desktop_files;
