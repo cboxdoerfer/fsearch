@@ -81,7 +81,7 @@ add_folder(DatabaseWalkContext *walk_context,
                                                                           parent,
                                                                           DATABASE_ENTRY_TYPE_FOLDER,
                                                                           DATABASE_INDEX_PROPERTY_MODIFICATION_TIME,
-                                                                          mtime,
+                                                                          (int64_t)mtime,
                                                                           DATABASE_INDEX_PROPERTY_NONE);
     if (!folder_entry) {
         return NULL;
@@ -90,8 +90,8 @@ add_folder(DatabaseWalkContext *walk_context,
     if (db_entry_get_attribute_name(folder_entry, &n)) {
         g_assert_cmpstr(name, ==, n);
     }
-    time_t t = 0;
-    if (db_entry_get_attribute(folder_entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, (void *)&t, sizeof(time_t))) {
+    int64_t t = 0;
+    if (db_entry_get_attribute(folder_entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, &t, sizeof(t))) {
         g_assert(t == mtime);
     }
     watch_folder(walk_context, folder_entry, path);
@@ -113,9 +113,9 @@ add_file(DatabaseWalkContext *walk_context,
                                                                         parent,
                                                                         DATABASE_ENTRY_TYPE_FILE,
                                                                         DATABASE_INDEX_PROPERTY_SIZE,
-                                                                        size,
+                                                                        (int64_t)size,
                                                                         DATABASE_INDEX_PROPERTY_MODIFICATION_TIME,
-                                                                        mtime,
+                                                                        (int64_t)mtime,
                                                                         DATABASE_INDEX_PROPERTY_NONE);
     if (!file_entry) {
         return NULL;
@@ -128,8 +128,8 @@ add_file(DatabaseWalkContext *walk_context,
     if (db_entry_get_attribute(file_entry, DATABASE_INDEX_PROPERTY_SIZE, (void *)&s, sizeof(off_t))) {
         g_assert(s == size);
     }
-    time_t t = 0;
-    if (db_entry_get_attribute(file_entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, (void *)&t, sizeof(time_t))) {
+    int64_t t = 0;
+    if (db_entry_get_attribute(file_entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, &t, sizeof(t))) {
         g_assert(t == mtime);
     }
     darray_add_item(walk_context->files, file_entry);

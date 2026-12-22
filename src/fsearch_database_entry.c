@@ -185,9 +185,9 @@ db_entry_append_full_path(FsearchDatabaseEntry *entry, GString *str) {
 
 time_t
 db_entry_get_mtime(FsearchDatabaseEntry *entry) {
-    time_t mtime = 0;
+    int64_t mtime = 0;
     db_entry_get_attribute(entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, &mtime, sizeof(mtime));
-    return mtime;
+    return (time_t)mtime;
 }
 
 off_t
@@ -608,7 +608,8 @@ db_entry_compare_entries_by_name(FsearchDatabaseEntry **a, FsearchDatabaseEntry 
 
 void
 db_entry_set_mtime(FsearchDatabaseEntry *entry, time_t mtime) {
-    db_entry_set_attribute(entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, &mtime, sizeof(mtime));
+    int64_t val = mtime;
+    db_entry_set_attribute(entry, DATABASE_INDEX_PROPERTY_MODIFICATION_TIME, &val, sizeof(val));
 }
 
 void

@@ -333,7 +333,7 @@ parse_function_date_modified(FsearchQueryParseContext *parse_ctx, bool is_empty_
                                   flags,
                                   "date-modified",
                                   fsearch_query_node_new_date_modified,
-                                  (FsearchQueryIntegerParserFunc *)fsearch_date_time_parse_interval);
+                                  fsearch_date_time_parse_interval);
 }
 
 static GList *

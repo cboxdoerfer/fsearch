@@ -647,9 +647,9 @@ process_create_event(FsearchDatabaseIndex *self, FsearchFolderMonitorEvent *even
                                                                    event->watched_entry,
                                                                    DATABASE_ENTRY_TYPE_FILE,
                                                                    DATABASE_INDEX_PROPERTY_SIZE,
-                                                                   size,
+                                                                   (int64_t)size,
                                                                    DATABASE_INDEX_PROPERTY_MODIFICATION_TIME,
-                                                                   mtime,
+                                                                   (int64_t)mtime,
                                                                    DATABASE_INDEX_PROPERTY_NONE);
 
         files = darray_new(1);

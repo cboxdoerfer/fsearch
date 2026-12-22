@@ -7,8 +7,8 @@ test_parse_time_interval(void) {
     typedef struct {
         const char *string;
         gboolean expected_success;
-        time_t expected_time_start;
-        time_t expected_time_end;
+        int64_t expected_time_start;
+        int64_t expected_time_end;
     } FsearchTestTimeIntervalParseContext;
 
     FsearchTestTimeIntervalParseContext strings[] = {
@@ -49,8 +49,8 @@ test_parse_time_interval(void) {
 
     for (gint i = 0; i < G_N_ELEMENTS(strings); ++i) {
         FsearchTestTimeIntervalParseContext *ctx = &strings[i];
-        time_t time_start = 0;
-        time_t time_end = 0;
+        int64_t time_start = 0;
+        int64_t time_end = 0;
 
         gboolean res = fsearch_date_time_parse_interval(ctx->string, &time_start, &time_end);
         g_assert_true(res == ctx->expected_success);
