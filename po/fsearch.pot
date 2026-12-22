@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fsearch\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-20 13:29+0200\n"
+"POT-Creation-Date: 2026-12-22 10:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -395,11 +395,11 @@ msgstr ""
 msgid "Index rescan: applying changes…"
 msgstr ""
 
-#: src/fsearch_database_file.c:1337
+#: src/fsearch_database_file.c:1356
 msgid "Loading folders…"
 msgstr ""
 
-#: src/fsearch_database_file.c:1353
+#: src/fsearch_database_file.c:1372
 msgid "Loading files…"
 msgstr ""
 
