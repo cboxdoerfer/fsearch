@@ -1,4 +1,15 @@
 =================
+Version 0.3.3
+=================
+
+* Fix possible crash caused by an uninitialized lock in the database index
+* Fix possible crash when searching for content types with non-ASCII characters
+* Fix memory leak when processing search terms
+* Repair databases with missing size and modification time information (all files showing 0 bytes) with a full rescan
+* Add JPEG XL (jxl) to the Pictures filter
+* Update translations
+
+=================
 Version 0.3.2
 =================
 

@@ -83,6 +83,18 @@
         <value key="Purism::form_factor">workstation</value>
     </custom>
     <releases>
+        <release date="2026-12-22" version="0.3.3">
+            <description>
+                <ul>
+                    <li>Fix possible crash caused by an uninitialized lock in the database index</li>
+                    <li>Fix possible crash when searching for content types with non-ASCII characters</li>
+                    <li>Fix memory leak when processing search terms</li>
+                    <li>Repair databases with missing size and modification time information (all files showing 0 bytes) with a full rescan</li>
+                    <li>Add JPEG XL (jxl) to the Pictures filter</li>
+                    <li>Update translations</li>
+                </ul>
+            </description>
+        </release>
         <release date="2026-09-20" version="0.3.2">
             <description>
                 <ul>

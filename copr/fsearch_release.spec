@@ -54,6 +54,13 @@ popd
 %{_datadir}/metainfo/io.github.cboxdoerfer.FSearch.metainfo.xml
 
 %changelog
+* Tue Dec 22 2026 Christian Boxdörfer <christian.boxdoerfer@posteo.de> - 1:0.3.3-1
+- Fix possible crash caused by an uninitialized lock in the database index
+- Fix possible crash when searching for content types with non-ASCII characters
+- Fix memory leak when processing search terms
+- Repair databases with missing size and modification time information (all files showing 0 bytes) with a full rescan
+- Add JPEG XL (jxl) to the Pictures filter
+- Update translations
 * Sun Sep 20 2026 Christian Boxdörfer <christian.boxdoerfer@posteo.de> - 1:0.3.2-1
 - Fix crash when the filesystem monitor received events for unknown watches (e.g. after aborted scans or removed folders)
 - Fix possible crash and removal of unrelated entries when folders are removed from the database
