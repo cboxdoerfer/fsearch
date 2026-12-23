@@ -836,19 +836,14 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                     view->cursor_idx = row_idx;
                     fsearch_list_view_selection_clear_silent(view);
                     fsearch_list_view_selection_toggle_silent(view, row_idx);
-                    if (view->single_click_activate) {
-                        fsearch_list_view_emit_row_activated(view, x_view, row_idx);
-                    }
                 }
 
-                if (!view->single_click_activate) {
-                    FsearchListViewColumn *col = fsearch_list_view_get_col_for_x_view(view, x_view);
-                    if (col) {
-                        // Dragging only starts when the press lands on the name (icon + text) of an unselected row,
-                        // or anywhere on an already selected row. Otherwise it's a rubberband selection.
-                        const gint drag_end_x = get_row_drag_end_position(view, row_idx);
-                        view->drag_and_drop_started = (x_view < drag_end_x) || is_selected;
-                    }
+                FsearchListViewColumn *col = fsearch_list_view_get_col_for_x_view(view, x_view);
+                if (col) {
+                    // Dragging only starts when the press lands on the name (icon + text) of an unselected row,
+                    // or anywhere on an already selected row. Otherwise it's a rubberband selection.
+                    const gint drag_end_x = get_row_drag_end_position(view, row_idx);
+                    view->drag_and_drop_started = (x_view < drag_end_x) || is_selected;
                 }
             }
             fsearch_list_view_selection_changed(view);
@@ -911,7 +906,7 @@ on_fsearch_list_view_multi_press_gesture_released(GtkGestureMultiPress *gesture,
     view->cursor_idx = row_idx;
     fsearch_list_view_selection_clear_silent(view);
     fsearch_list_view_selection_toggle_silent(view, row_idx);
-    if (view->single_click_activate) {
+    if (view->single_click_activate && n_press == 1) {
         fsearch_list_view_emit_row_activated(view, x, row_idx);
     }
 
@@ -1165,7 +1160,7 @@ on_fsearch_list_view_bin_drag_gesture_begin(GtkGestureDrag *gesture,
                                             gdouble start_x_view,
                                             gdouble start_y_view,
                                             FsearchListView *view) {
-    if (start_y_view > view->header_height && !view->single_click_activate) {
+    if (start_y_view > view->header_height) {
         if (!gtk_widget_has_focus(GTK_WIDGET(view))) {
             gtk_widget_grab_focus(GTK_WIDGET(view));
         }
