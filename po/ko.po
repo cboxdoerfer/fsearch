@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
 "PO-Revision-Date: 2026-12-24 04:51+0000\n"
-"Last-Translator: Lee YunJi <yunlisa96@users.noreply.hosted.weblate.org>\n"
+"Last-Translator: justcontributor <kty5663@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/fsearch/"
 "translations/ko/>\n"
 "Language: ko\n"
@@ -55,12 +55,14 @@ msgid ""
 "There are a lot of features which make searching as efficient and powerful "
 "as possible. Such as:"
 msgstr ""
+"검색을 최대한 효율적이고 강력하게 만들어 주는 다양한 기능들이 준비되어 "
+"있습니다."
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:19
 msgid ""
 "Ignore case (e.g. searching for \"<code>fsearch</code>\" will match "
 "\"FSearch\" as well)"
-msgstr ""
+msgstr "대소문자 무시(예: \"<code>fsearch</code>\" 검색 시 \"FSearch\"도 결과에 포함)"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:20
 msgid "Regular expressions"
@@ -99,7 +101,6 @@ msgid "A layout more closely following GNOME HIGs"
 msgstr "GNOME HIG를 더 밀접하게 따르는 레이아웃"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:49
-#, fuzzy
 msgid "search"
 msgstr "검색"
 
@@ -147,53 +148,51 @@ msgstr "Christian Boxdörfer"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:89
 msgid "DB rewrite"
-msgstr ""
+msgstr "DB 재작성"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:90
 msgid "DB: Add support for filesystem monitoring"
-msgstr ""
+msgstr "DB: 파일 시스템 모니터링 지원 추가"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:91
 msgid ""
 "DB: Allow files and folders to be excluded based on fixed patterns, "
 "wildcards or regular expressions"
-msgstr ""
+msgstr "DB: 고정 패턴, 와일드카드, 정규식 기반으로 파일 및 폴더 제외 지원"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:92
 msgid ""
 "DB: Allow included folders to be scheduled and scanned after launch "
 "independently"
-msgstr ""
+msgstr "DB: 실행한 뒤 포함된 폴더를 독립적으로 예약 및 스캔하도록 지원"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:93
 msgid "DB: Make rescanning more efficient"
-msgstr ""
+msgstr "DB: 재스캔 효율 향상"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:94
 msgid "DB: Store database config in DB file"
-msgstr ""
+msgstr "DB: 데이터베이스 구성을 DB 파일 내에 저장"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:95
 msgid "DB: Add checksum to DB file"
-msgstr ""
+msgstr "DB: DB 파일에 체크섬 추가"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:96
 msgid "Make icon and file info gathering asynchronous (no UI blocking)"
-msgstr ""
+msgstr "(UI 멈춤 없이) 비동기적으로 아이콘 및 파일 정보 수집"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:97
 msgid "Reduce memory usage"
-msgstr ""
+msgstr "메모리 사용량 절감"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:98
 msgid "Add contextual help for all preferences"
-msgstr ""
+msgstr "모든 환경설정에 도움말 추가"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:99
-#, fuzzy
-#| msgid "and tons of bug fixes, translation updates and smaller improvements"
 msgid "Numerous bug fixes and stability and performance improvements"
-msgstr "및 버그 수정의 톤, 번역 업데이트 및 더 작은 개선"
+msgstr "수많은 버그 수정과 안정성 및 성능 개선"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:106
 msgid "New search engine"
@@ -282,7 +281,7 @@ msgstr "Non-Linux 시스템 지원"
 msgid ""
 "Add option to exit FSearch when Escape is pressed instead of minimizing the "
 "window"
-msgstr "탈출 대신 눌러 FSearch를 종료하는 옵션 추가"
+msgstr "Escape 키를 누를 때 창을 최소화하는 대신 FSearch를 종료하는 옵션 추가"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:125
 msgid "Exclude '/proc' and '/sys' by default"
@@ -309,10 +308,8 @@ msgid "A search utility focusing on performance and advanced features"
 msgstr "성능과 고급 기능에 중점을 둔 검색 프로그램"
 
 #: src/fsearch.c:330
-#, fuzzy
-#| msgid "Loading Database…"
 msgid "Saving database and config…"
-msgstr "데이터베이스 로딩중…"
+msgstr "데이터베이스 및 구성 저장 중…"
 
 #: src/fsearch.c:807
 msgid "Open a new application window"
@@ -341,7 +338,7 @@ msgstr "버전 정보 출력 후 종료"
 
 #: src/fsearch_database.c:794
 msgid "Index rescan: applying changes…"
-msgstr ""
+msgstr "색인 재스캔: 변경 사항 적용 중…"
 
 #: src/fsearch_database_file.c:1337
 msgid "Loading folders…"
@@ -358,9 +355,8 @@ msgstr "나열 중…"
 
 #: src/fsearch_database_preferences_widget.c:162
 #: src/fsearch_database_preferences_widget.c:176
-#, fuzzy
 msgid "Select folder"
-msgstr "필터 선택"
+msgstr "폴더 선택"
 
 #: src/fsearch_database_preferences_widget.c:165
 #: src/fsearch_database_preferences_widget.c:180
@@ -370,36 +366,32 @@ msgstr "_취소"
 
 #: src/fsearch_database_preferences_widget.c:167
 #: src/fsearch_database_preferences_widget.c:179
-#, fuzzy
 msgid "_Select"
-msgstr "전체선택 해제"
+msgstr "선택(_S)"
 
 #: src/fsearch_database_preferences_widget.c:389
 msgid "Literal"
 msgstr ""
 
 #: src/fsearch_database_preferences_widget.c:391
-#, fuzzy
 msgid "Wildcard"
-msgstr "와일드카드 지원"
+msgstr "와일드카드"
 
 #: src/fsearch_database_preferences_widget.c:393
 msgid "Regex"
-msgstr ""
+msgstr "정규식"
 
 #: src/fsearch_database_preferences_widget.c:414
-#, fuzzy
 msgid "Full Path"
-msgstr "경로"
+msgstr "전체 경로"
 
 #: src/fsearch_database_preferences_widget.c:416
 msgid "Basename"
 msgstr ""
 
 #: src/fsearch_database_preferences_widget.c:434
-#, fuzzy
 msgid "Files & Folders"
-msgstr "폴더"
+msgstr "파일 및 폴더"
 
 #: src/fsearch_database_preferences_widget.c:436 src/fsearch_filter.c:114
 msgid "Files"
@@ -416,7 +408,7 @@ msgstr ""
 
 #: src/fsearch_database_preferences_widget.c:640
 msgid "Pattern"
-msgstr ""
+msgstr "패턴"
 
 #: src/fsearch_database_preferences_widget.c:694 src/fsearch_window.c:773
 #: src/menus.ui:275
@@ -439,7 +431,7 @@ msgstr "경로"
 
 #: src/fsearch_database_preferences_widget.ui:78
 msgid "Enter path…"
-msgstr ""
+msgstr "경로 입력…"
 
 #: src/fsearch_database_preferences_widget.ui:97
 #: src/fsearch_database_preferences_widget.ui:372
@@ -448,39 +440,41 @@ msgid ""
 "                                            database\n"
 "                                        "
 msgstr ""
+"데이터베이스에 포함할\n"
+"                                            경로 추가\n"
+"                                        "
 
 #: src/fsearch_database_preferences_widget.ui:176
 msgid "Attempt to monitor"
-msgstr ""
+msgstr "모니터링 시도"
 
 #: src/fsearch_database_preferences_widget.ui:191
 msgid "Scan after launch"
-msgstr ""
+msgstr "실행 후 스캔"
 
 #: src/fsearch_database_preferences_widget.ui:206
-#, fuzzy
 msgid "Stay on one file system"
-msgstr "파일 열기"
+msgstr "단일 파일 시스템 내에서만 머물기"
 
 #: src/fsearch_database_preferences_widget.ui:221
 msgid "Rescan every"
-msgstr ""
+msgstr "재스캔 주기"
 
 #: src/fsearch_database_preferences_widget.ui:254
 msgid "Hours:"
-msgstr ""
+msgstr "시간:"
 
 #: src/fsearch_database_preferences_widget.ui:298
 msgid "Minutes:"
-msgstr ""
+msgstr "분:"
 
 #: src/fsearch_database_preferences_widget.ui:310
 msgid "30"
-msgstr ""
+msgstr "30"
 
 #: src/fsearch_database_preferences_widget.ui:391
 msgid "Remove selected path"
-msgstr ""
+msgstr "선택한 경로 제거"
 
 #: src/fsearch_database_preferences_widget.ui:418
 msgid "Include"
@@ -491,16 +485,20 @@ msgid ""
 "Add exclude rule\n"
 "                                                "
 msgstr ""
+"제외 규칙 추가\n"
+"                                                "
 
 #: src/fsearch_database_preferences_widget.ui:495
 msgid ""
 "Remove selected path\n"
 "                                                "
 msgstr ""
+"선택한 경로 제거\n"
+"                                                "
 
 #: src/fsearch_database_preferences_widget.ui:512
 msgid "Restore default exclude list"
-msgstr ""
+msgstr "기본 제외 목록 복원"
 
 #: src/fsearch_database_preferences_widget.ui:541
 msgid "Exclude hidden files and folders"
@@ -529,12 +527,9 @@ msgid "Failed to get application information"
 msgstr "애플리케이션 정보를 가져오기에 실패했습니다"
 
 #: src/fsearch_file_utils.c:384 src/fsearch_file_utils.c:515
-#, fuzzy
-#| msgctxt "Will be followed by the path of the folder."
-#| msgid "Error while opening folder"
 msgctxt "Will be followed by the file path."
 msgid "Error when opening file"
-msgstr "폴더를 열 때 오류가 발생했습니다"
+msgstr "파일을 열 때 오류가 발생했습니다"
 
 #: src/fsearch_file_utils.c:386 src/fsearch_file_utils.c:517
 msgid "No default application registered"
@@ -649,9 +644,8 @@ msgstr ""
 "                "
 
 #: src/fsearch_filter_preferences_widget.c:133
-#, fuzzy
 msgid "Add filter"
-msgstr "폴더"
+msgstr "필터 추가"
 
 #: src/fsearch_filter_preferences_widget.c:315 src/fsearch_window.c:752
 #: src/menus.ui:215 src/menus.ui:263
@@ -660,31 +654,27 @@ msgstr "이름"
 
 #: src/fsearch_filter_preferences_widget.c:316
 msgid "Macro"
-msgstr ""
+msgstr "매크로"
 
 #: src/fsearch_filter_preferences_widget.c:317
-#, fuzzy
 msgid "Query"
-msgstr "검색어가 없습니다."
+msgstr "검색어"
 
 #: src/fsearch_filter_preferences_widget.ui:77
-#, fuzzy
 msgid "Add new filter"
-msgstr "폴더"
+msgstr "새 필터 추가"
 
 #: src/fsearch_filter_preferences_widget.ui:95
-#, fuzzy
 msgid "Remove selected filter"
-msgstr "검색 결과 수"
+msgstr "선택한 필터 제거"
 
 #: src/fsearch_filter_preferences_widget.ui:113
-#, fuzzy
 msgid "Edit selected filter"
-msgstr "검색 결과 수"
+msgstr "선택한 필터 편집"
 
 #: src/fsearch_filter_preferences_widget.ui:129
 msgid "Restore default filters"
-msgstr ""
+msgstr "기본 필터 복원"
 
 #: src/fsearch_listview_popup.c:36
 msgid "Properties…"
@@ -704,7 +694,7 @@ msgstr "폴더 추가"
 
 #: src/fsearch_overlay.ui:108
 msgid "Loading Database…"
-msgstr "데이터베이스 로딩중…"
+msgstr "데이터베이스 불러오는 중…"
 
 #: src/fsearch_overlay.ui:123
 msgid "This won't take long."
@@ -760,7 +750,7 @@ msgstr "창 크기 기억하기"
 
 #: src/fsearch_preferences.ui:159
 msgid "Exit on Escape"
-msgstr "ESC 키로 종료"
+msgstr "Esc 키로 종료"
 
 #: src/fsearch_preferences.ui:202
 msgid "with keyboard shortcuts or menu entries"
@@ -776,7 +766,7 @@ msgstr "파일을 열고 나서 할 일"
 
 #: src/fsearch_preferences.ui:273
 msgid "Nothing"
-msgstr ""
+msgstr "없음"
 
 #: src/fsearch_preferences.ui:274
 msgid "Minimize"
@@ -788,7 +778,7 @@ msgstr "닫기"
 
 #: src/fsearch_preferences.ui:309
 msgid "General:"
-msgstr ""
+msgstr "일반:"
 
 #: src/fsearch_preferences.ui:344
 msgid "Show highlighted search terms"
@@ -1284,15 +1274,14 @@ msgid ""
 "If enabled, FSearch exits when the Escape key is pressed instead of the "
 "window being minimized."
 msgstr ""
-"<b>탈출 시 종료:</b>\n"
+"<b>Esc 키로 종료:</b>\n"
 "\n"
 "활성화된 경우 FSearch는 창이 최소화되는 대신 Esc 키를 누를 때 종료됩니다."
 
 #: src/fsearch_preferences.ui:1618 src/fsearch_window.ui:290
 #: src/fsearch_window.ui:415 src/menus.ui:150 src/menus.ui:156
-#, fuzzy
 msgid "Help"
-msgstr "도움말(_H)"
+msgstr "도움말"
 
 #: src/fsearch_preferences_dialog.c:238
 msgid "Database"
@@ -1300,12 +1289,12 @@ msgstr "데이터베이스"
 
 #: src/fsearch_result_view.c:487
 msgid "Invalid row data"
-msgstr ""
+msgstr "잘못된 행 데이터"
 
 #: src/fsearch_statusbar.c:58
-#, fuzzy, c-format
+#, c-format
 msgid "%'d Item"
-msgstr "%'d개 항목"
+msgstr "항목 %'d개"
 
 #: src/fsearch_statusbar.c:58 src/fsearch_statusbar.c:186
 #, c-format
@@ -1314,16 +1303,15 @@ msgstr "%'d개 항목"
 
 #: src/fsearch_statusbar.c:80
 msgid "Querying…"
-msgstr ""
+msgstr "검색 중…"
 
 #: src/fsearch_statusbar.c:175
-#, fuzzy
 msgid "Loading…"
-msgstr "데이터베이스 로딩중…"
+msgstr "불러오는 중…"
 
 #: src/fsearch_statusbar.c:180
 msgid "Scanning…"
-msgstr ""
+msgstr "스캔 중…"
 
 #: src/fsearch_statusbar.ui:52
 msgid "Number of Search Results"
@@ -1339,30 +1327,27 @@ msgstr "취소"
 
 #: src/fsearch_statusbar.ui:153
 msgid "Index:"
-msgstr ""
+msgstr "색인:"
 
 #: src/fsearch_statusbar.ui:228
-#, fuzzy
 msgid "Number of selected folders"
-msgstr "검색 결과 수"
+msgstr "선택한 폴더 수"
 
 #: src/fsearch_statusbar.ui:229 src/fsearch_statusbar.ui:254
 msgid "0/0"
 msgstr "0/0"
 
 #: src/fsearch_statusbar.ui:253
-#, fuzzy
 msgid "Number of selected files"
-msgstr "검색 결과 수"
+msgstr "선택한 파일 수"
 
 #: src/fsearch_statusbar.ui:328 src/fsearch_window.ui:103
 msgid "Cancel database update"
 msgstr "데어터베이스 업데이트 취소"
 
 #: src/fsearch_statusbar.ui:369
-#, fuzzy
 msgid "Number of database items"
-msgstr "검색 결과 수"
+msgstr "데이터베이스 항목 수"
 
 #: src/fsearch_statusbar.ui:370
 msgid "(empty)"
@@ -1404,12 +1389,12 @@ msgstr ""
 
 #: src/fsearch_welcome_dialog.ui:26
 msgid "What's New in FSearch"
-msgstr ""
+msgstr "FSearch의 새 기능"
 
 #: src/fsearch_welcome_dialog.ui:79
 msgid ""
 "<span size=\"xx-large\" weight=\"bold\">What's New in FSearch 0.3</span>"
-msgstr ""
+msgstr "<span size=\"xx-large\" weight=\"bold\">FSearch 0.3의 새 기능</span>"
 
 #: src/fsearch_welcome_dialog.ui:149
 msgid "<big><b>File System Monitoring</b></big>"
@@ -1471,12 +1456,10 @@ msgid ""
 msgstr ""
 
 #: src/fsearch_window.ui:68
-#, fuzzy
 msgid "New window"
-msgstr "새 검색창"
+msgstr "새 창"
 
 #: src/fsearch_window.ui:89
-#, fuzzy
 msgid "Update database"
 msgstr "데이터베이스 업데이트"
 
@@ -1510,11 +1493,11 @@ msgstr "FSearch 온라인"
 
 #: src/fsearch_window.ui:304 src/menus.ui:161
 msgid "About"
-msgstr "프로그램 정보"
+msgstr "정보"
 
 #: src/fsearch_window.ui:329 src/menus.ui:47
 msgid "Quit"
-msgstr "모든 창 종료"
+msgstr "종료"
 
 #: src/fsearch_window.ui:372 src/fsearch_window.ui:443 src/menus.ui:131
 msgid "Donate"
@@ -1534,59 +1517,54 @@ msgstr ""
 
 #: src/fsearch_window.ui:474 src/menus.ui:137
 msgid "PayPal"
-msgstr ""
+msgstr "PayPal"
 
 #: src/fsearch_window.ui:586
-#, fuzzy
 msgid "Search…"
-msgstr "검색"
+msgstr "검색…"
 
 #: src/fsearch_window.ui:608
 msgid "Select a Filter"
 msgstr "필터 선택"
 
 #: src/fsearch_window_actions.c:110
-#, fuzzy, c-format
+#, c-format
 msgid "Do you really want to open %'d file?"
 msgid_plural "Do you really want to open %'d files?"
-msgstr[0] "정말 삭제 하시겠습니까?"
+msgstr[0] "정말 파일 %'d개를 여시겠습니까?"
 
 #: src/fsearch_window_actions.c:115
-#, fuzzy
 msgid "Opening Files…"
-msgstr "파일 열기"
+msgstr "파일 여는 중…"
 
 #: src/fsearch_window_actions.c:198
-#, fuzzy, c-format
+#, c-format
 msgid "Do you really want to remove %'d file?"
 msgid_plural "Do you really want to remove %'d files?"
-msgstr[0] "정말 삭제 하시겠습니까?"
+msgstr[0] "정말 파일 %'d개를 삭제하시겠습니까?"
 
 #: src/fsearch_window_actions.c:205
-#, fuzzy
 msgid "Deleting files…"
 msgstr "파일 삭제 중…"
 
 #: src/fsearch_window_actions.c:205
-#, fuzzy
 msgid "Moving files to trash…"
 msgstr "휴지통으로 이동 중…"
 
 #: src/fsearch_window_actions.c:238 src/fsearch_window_actions.c:533
 #: src/fsearch_window_actions.c:580
 msgid "Something went wrong."
-msgstr ""
+msgstr "문제가 발생했습니다."
 
 #: src/fsearch_window_actions.c:263
-#, fuzzy, c-format
+#, c-format
 msgid "Do you really want to open %'d file property window?"
 msgid_plural "Do you really want to open %'d file property windows?"
-msgstr[0] "정말 삭제 하시겠습니까?"
+msgstr[0] "정말 파일 %'d개의 속성 창을 여시겠습니까?"
 
 #: src/fsearch_window_actions.c:270
-#, fuzzy
 msgid "Opening file properties…"
-msgstr "파일 열기"
+msgstr "파일 속성 여는 중…"
 
 #: src/menus.ui:6
 msgid "_File"
@@ -1613,9 +1591,8 @@ msgid "Cancel Update"
 msgstr ""
 
 #: src/menus.ui:42
-#, fuzzy
 msgid "Close Window"
-msgstr "새 검색창"
+msgstr ""
 
 #: src/menus.ui:54
 msgid "_Edit"
