@@ -893,8 +893,8 @@ on_fsearch_list_view_multi_press_gesture_released(GtkGestureMultiPress *gesture,
     guint button_pressed = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
 
     view->drag_and_drop_started = FALSE;
-
-    if (button_pressed > 3) {
+    
+    if (button_pressed != GDK_BUTTON_PRIMARY) {
         return;
     }
 
