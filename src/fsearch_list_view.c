@@ -26,6 +26,11 @@ typedef enum {
     NUM_RUBBERBAND_SELECT,
 } FsearchListviewRubberbandState;
 
+typedef struct {
+    gint start_x;
+    gint end_x;
+} FsearchListViewDragZone;
+
 struct _FsearchListView {
     GtkContainer parent_instance;
 
@@ -117,11 +122,10 @@ struct _FsearchListView {
     gdouble press_x_view;
     gdouble press_y_view;
 
-    // An array of end_x_position for each row. For unselected rows:
-    // Starting a mouse drag inside the range of 0 to "end x position" will start a drag & drop operation
-    // Starting a mouse drag outside that rage will start a rubberband selection
-    gint *row_drag_end_position_array;
-    guint row_drag_end_position_array_size;
+    // The horizontal area of a row which starts a drag and drop operation instead of a
+    // rubberband selection when dragging an unselected row.
+    FsearchListViewDragZone *row_drag_zone_array;
+    guint row_drag_zone_array_size;
 };
 
 enum {
@@ -751,9 +755,10 @@ fsearch_list_view_get_selection_modifiers(FsearchListView *view, gboolean *modif
     }
 }
 
-static gint
-get_row_drag_end_position(FsearchListView *view, int32_t row) {
-    return view->row_drag_end_position_array[row % view->row_drag_end_position_array_size];
+static gboolean
+is_row_drag_position(FsearchListView *view, int32_t row, gdouble x) {
+    const guint idx = row % view->row_drag_zone_array_size;
+    return x >= view->row_drag_zone_array[idx].start_x && x <= view->row_drag_zone_array[idx].end_x;
 }
 
 static void
@@ -849,8 +854,7 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                 if (col) {
                     // Dragging only starts when the press lands on the name (icon + text) of an unselected row,
                     // or anywhere on an already selected row. Otherwise it's a rubberband selection.
-                    const gint drag_end_x = get_row_drag_end_position(view, row_idx);
-                    view->drag_and_drop_started = (x_view < drag_end_x) || is_selected;
+                    view->drag_and_drop_started = is_selected || is_row_drag_position(view, row_idx, x_view);
                 }
             }
             fsearch_list_view_selection_changed(view);
@@ -1951,7 +1955,7 @@ static void
 fsearch_list_view_finalize(GObject *obj) {
     FsearchListView *view = FSEARCH_LIST_VIEW(obj);
 
-    g_clear_pointer(&view->row_drag_end_position_array, g_free);
+    g_clear_pointer(&view->row_drag_zone_array, g_free);
 
     G_OBJECT_CLASS(fsearch_list_view_parent_class)->finalize(obj);
 }
@@ -2089,8 +2093,8 @@ fsearch_list_view_init(FsearchListView *view) {
     gtk_style_context_add_class(style, GTK_STYLE_CLASS_LINKED);
     // gtk_style_context_add_class(style, GTK_STYLE_CLASS_CELL);
 
-    view->row_drag_end_position_array_size = DEFAULT_MAX_ROWS_IN_VIEWPORT;
-    view->row_drag_end_position_array = g_new0(gint, view->row_drag_end_position_array_size);
+    view->row_drag_zone_array_size = DEFAULT_MAX_ROWS_IN_VIEWPORT;
+    view->row_drag_zone_array = g_new0(FsearchListViewDragZone, view->row_drag_zone_array_size);
 }
 
 FsearchListView *
@@ -2442,13 +2446,17 @@ fsearch_list_view_set_single_click_activate(FsearchListView *view, gboolean valu
 }
 
 void
-fsearch_list_view_set_row_drag_end_position(FsearchListView *view, int32_t row, gint end_x) {
-    const guint num_rows_in_view = MAX(fsearch_list_view_num_rows_for_view_height(view), 0) * 2;
-    if (num_rows_in_view > view->row_drag_end_position_array_size) {
-        view->row_drag_end_position_array_size = num_rows_in_view;
-        view->row_drag_end_position_array = g_renew(gint, view->row_drag_end_position_array, num_rows_in_view);
+fsearch_list_view_set_row_drag_zone(FsearchListView *view, int32_t row, gint start_x, gint end_x) {
+    const gint num_rows_in_view = fsearch_list_view_num_rows_for_view_height(view);
+    const guint needed_size = num_rows_in_view > 0 ? (guint)num_rows_in_view * 2 : 0;
+    if (needed_size > view->row_drag_zone_array_size) {
+        view->row_drag_zone_array_size = needed_size;
+        view->row_drag_zone_array =
+            g_renew(FsearchListViewDragZone, view->row_drag_zone_array, needed_size);
     }
-    view->row_drag_end_position_array[row % view->row_drag_end_position_array_size] = end_x;
+    FsearchListViewDragZone *zone = &view->row_drag_zone_array[row % view->row_drag_zone_array_size];
+    zone->start_x = start_x;
+    zone->end_x = end_x;
 }
 
 FsearchListViewColumn *
