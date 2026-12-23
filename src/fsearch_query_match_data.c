@@ -17,7 +17,7 @@ struct FsearchQueryMatchData {
     GString *parent_path_buffer;
     GString *content_type_buffer;
 
-    PangoAttrList **highlights;
+    FsearchQueryHighlights *highlights;
 
     size_t *file_attr_offsets;
     size_t *folder_attr_offsets;
@@ -31,7 +31,6 @@ struct FsearchQueryMatchData {
     bool parent_path_ready;
     bool content_type_ready;
     bool matches;
-    bool has_highlights;
 };
 
 FsearchUtfBuilder *
@@ -136,9 +135,6 @@ fsearch_query_match_data_new(size_t *file_attr_offsets, size_t *folder_attr_offs
     match_data->file_attr_offsets = file_attr_offsets;
     match_data->folder_attr_offsets = folder_attr_offsets;
 
-    match_data->highlights = calloc(NUM_DATABASE_INDEX_PROPERTIES, sizeof(PangoAttrList *));
-    match_data->has_highlights = false;
-
     match_data->utf_name_ready = false;
     match_data->utf_path_ready = false;
     match_data->utf_parent_path_ready = false;
@@ -151,15 +147,7 @@ fsearch_query_match_data_new(size_t *file_attr_offsets, size_t *folder_attr_offs
 
 static void
 free_highlights(FsearchQueryMatchData *match_data) {
-    if (!match_data->has_highlights) {
-        return;
-    }
-    for (uint32_t i = 0; i < NUM_DATABASE_INDEX_PROPERTIES; i++) {
-        if (match_data->highlights[i]) {
-            g_clear_pointer(&match_data->highlights[i], pango_attr_list_unref);
-        }
-    }
-    match_data->has_highlights = false;
+    g_clear_pointer(&match_data->highlights, fsearch_query_highlights_free);
 }
 
 void
@@ -171,7 +159,6 @@ fsearch_query_match_data_free(FsearchQueryMatchData *match_data) {
     g_clear_pointer(&match_data->folder_attr_offsets, free);
 
     free_highlights(match_data);
-    g_clear_pointer(&match_data->highlights, free);
 
     fsearch_utf_builder_clear(match_data->utf_name_builder);
     g_clear_pointer(&match_data->utf_name_builder, free);
@@ -225,38 +212,23 @@ fsearch_query_match_data_get_thread_id(FsearchQueryMatchData *match_data) {
     return match_data->thread_id;
 }
 
-PangoAttrList *
-fsearch_query_match_get_highlight(FsearchQueryMatchData *match_data, FsearchDatabaseIndexProperty idx) {
-    g_assert(idx < NUM_DATABASE_INDEX_PROPERTIES);
-    return match_data->highlights[idx];
-}
-
-GHashTable *
-fsearch_query_match_data_get_highlights(FsearchQueryMatchData *match_data) {
+FsearchQueryHighlights *
+fsearch_query_match_data_steal_highlights(FsearchQueryMatchData *match_data) {
     g_assert(match_data);
-    if (match_data->has_highlights == 0) {
-        return NULL;
+    if (match_data->highlights && fsearch_query_highlights_is_empty(match_data->highlights)) {
+        free_highlights(match_data);
     }
-    GHashTable *highlights =
-        g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, (GDestroyNotify)pango_attr_list_unref);
-
-    for (uint32_t i = 0; i < NUM_DATABASE_INDEX_PROPERTIES; i++) {
-        PangoAttrList *attr_list = match_data->highlights[i];
-        if (attr_list) {
-            g_hash_table_insert(highlights, GUINT_TO_POINTER(i), pango_attr_list_ref(attr_list));
-        }
-    }
-    return highlights;
+    return g_steal_pointer(&match_data->highlights);
 }
 
 void
 fsearch_query_match_data_add_highlight(FsearchQueryMatchData *match_data,
-                                       PangoAttribute *attribute,
-                                       FsearchDatabaseIndexProperty idx) {
+                                       FsearchDatabaseIndexProperty idx,
+                                       uint32_t start,
+                                       uint32_t end) {
     g_assert(idx < NUM_DATABASE_INDEX_PROPERTIES);
-    if (!match_data->highlights[idx]) {
-        match_data->highlights[idx] = pango_attr_list_new();
+    if (!match_data->highlights) {
+        match_data->highlights = fsearch_query_highlights_new();
     }
-    pango_attr_list_change(match_data->highlights[idx], attribute);
-    match_data->has_highlights = true;
+    fsearch_query_highlights_add(match_data->highlights, idx, start, end);
 }

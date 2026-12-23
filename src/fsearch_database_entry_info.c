@@ -34,7 +34,7 @@ typedef struct {
 
     union {
         FsearchDatabaseEntryType type;
-        GHashTable *highlights;
+        FsearchQueryHighlights *highlights;
         GString *str;
         off_t size;
         time_t time;
@@ -58,7 +58,7 @@ entry_info_value_clear(FsearchDatabaseEntryInfoValue *value) {
         g_string_free(g_steal_pointer(&value->str), TRUE);
         break;
     case ENTRY_INFO_ID_HIGHLIGHTS:
-        g_clear_pointer(&value->highlights, g_hash_table_unref);
+        g_clear_pointer(&value->highlights, fsearch_query_highlights_free);
         break;
     default:
         break;
@@ -237,7 +237,7 @@ fsearch_database_entry_info_new(FsearchDatabaseEntry *entry,
         FsearchQueryMatchData *match_data = fsearch_query_match_data_new(NULL, NULL);
         fsearch_query_match_data_set_entry(match_data, entry);
         fsearch_query_highlight(query, match_data);
-        val.highlights = fsearch_query_match_data_get_highlights(match_data);
+        val.highlights = fsearch_query_match_data_steal_highlights(match_data);
         g_clear_pointer(&match_data, fsearch_query_match_data_free);
         g_array_append_val(info->infos, val);
     }
@@ -322,7 +322,7 @@ fsearch_database_entry_info_get_selected(FsearchDatabaseEntryInfo *info) {
     return val->selected;
 }
 
-GHashTable *
+FsearchQueryHighlights *
 fsearch_database_entry_info_get_highlights(FsearchDatabaseEntryInfo *info) {
     g_return_val_if_fail(info, NULL);
     g_return_val_if_fail(info->flags & FSEARCH_DATABASE_ENTRY_INFO_FLAG_HIGHLIGHTS, NULL);

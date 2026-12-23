@@ -2,9 +2,9 @@
 
 - Update release notes in `NEWS`
 - Update version number in `meson.build`
-- Update version number in `data/io.github.cboxdoerfer.FSearch.appdata.xml.in`
-- Update release notes in `data/io.github.cboxdoerfer.FSearch.appdata.xml.in`
-- Update screenshots (if necessary) in `data/io.github.cboxdoerfer.FSearch.appdata.xml.in`
+- Update version number in [the AppStream metadata template](data/io.github.cboxdoerfer.FSearch.metainfo.xml.in)
+- Update release notes in the same template
+- Update screenshots (if necessary) in the same template
 - Update version number in `copr/fsearch_release.spec`
 - Update debian changelog: `dch --newrelease $version && dch --release`
 - Build the project and make sure tests pass: `ninja -C $builddir test`
@@ -16,7 +16,6 @@
 - Update `io.github.cboxdoerfer.FSearch.yml` in flathub repository
 - Make sure flatpak
   works: `flatpak-builder --force-clean --user --install builder-dir io.github.cboxdoerfer.FSearch.yml`
-- Update `PKGBUILD` in *fsearch* AUR repository: `$EDITOR PKGBUILD && makepkg --printsrcinfo > .SRCINFO`
 - Update OBS build files: `fsearch.dsc`, `fsearch.spec`, add `fsearch-$version.tar.gz` with stripped `debian` diretory
 - Commit to OBS: `osc vc && osc commit`
 

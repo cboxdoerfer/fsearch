@@ -1,4 +1,3 @@
-#include "gdk/gdk.h"
 #define G_LOG_DOMAIN "fsearch-result-view"
 
 #include "fsearch_result_view.h"
@@ -103,16 +102,34 @@ set_pango_layout_attributes(PangoLayout *layout, FsearchDatabaseEntryInfo *info,
     }
 
     g_assert(idx >= 0 && idx < NUM_DATABASE_INDEX_PROPERTIES);
-    GHashTable *highlights = fsearch_database_entry_info_get_highlights(info);
+    FsearchQueryHighlights *highlights = fsearch_database_entry_info_get_highlights(info);
     if (!highlights) {
         return;
     }
-    PangoAttrList *attrs = g_hash_table_lookup(highlights, GUINT_TO_POINTER(idx));
-    if (!attrs) {
+    uint32_t n_ranges = 0;
+    const FsearchQueryHighlightRange *ranges = fsearch_query_highlights_get(highlights, idx, &n_ranges);
+    if (!ranges) {
         return;
     }
 
+    g_autoptr(PangoAttrList) attrs = pango_attr_list_new();
+    for (uint32_t i = 0; i < n_ranges; i++) {
+        PangoAttribute *attr = pango_attr_weight_new(PANGO_WEIGHT_BOLD);
+        attr->start_index = ranges[i].start;
+        attr->end_index =
+            ranges[i].end == FSEARCH_QUERY_HIGHLIGHT_END ? PANGO_ATTR_INDEX_TO_TEXT_END : ranges[i].end;
+        pango_attr_list_insert(attrs, attr);
+    }
     pango_layout_set_attributes(layout, attrs);
+}
+
+FsearchDatabaseEntryInfo *
+fsearch_result_view_get_entry_info(FsearchResultView *view, uint32_t row) {
+    FsearchDatabaseEntryInfo *info = NULL;
+    if (!try_get_entry_info(view, row, &info) || !info) {
+        return NULL;
+    }
+    return fsearch_database_entry_info_ref(info);
 }
 
 char *

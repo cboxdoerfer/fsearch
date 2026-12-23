@@ -1,9 +1,9 @@
 #pragma once
 
 #include "fsearch_database_entry.h"
+#include "fsearch_query_highlights.h"
 #include "fsearch_utf.h"
 
-#include <pango/pango-attributes.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -20,14 +20,12 @@ fsearch_query_match_data_set_entry(FsearchQueryMatchData *match_data, FsearchDat
 
 void
 fsearch_query_match_data_add_highlight(FsearchQueryMatchData *match_data,
-                                       PangoAttribute *attribute,
-                                       FsearchDatabaseIndexProperty idx);
+                                       FsearchDatabaseIndexProperty idx,
+                                       uint32_t start,
+                                       uint32_t end);
 
-PangoAttrList *
-fsearch_query_match_get_highlight(FsearchQueryMatchData *match_data, FsearchDatabaseIndexProperty idx);
-
-GHashTable *
-fsearch_query_match_data_get_highlights(FsearchQueryMatchData *match_data);
+FsearchQueryHighlights *
+fsearch_query_match_data_steal_highlights(FsearchQueryMatchData *match_data);
 
 void
 fsearch_query_match_data_set_thread_id(FsearchQueryMatchData *match_data, int32_t thread_id);

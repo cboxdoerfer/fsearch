@@ -9,7 +9,6 @@
 #include "fsearch_database_exclude_manager.h"
 #include "fsearch_database_include.h"
 #include "fsearch_database_include_manager.h"
-#include "fsearch_database_index.h"
 #include "fsearch_database_index_properties.h"
 #include "fsearch_database_index_store.h"
 
@@ -106,6 +105,8 @@ file_open_locked(const char *file_path, const char *mode) {
         g_debug("[db_file] database file is already locked by a different process: %s", file_path);
 
         g_clear_pointer(&file_pointer, fclose);
+        // Don't return the now-closed file pointer (dangling) -- report failure instead.
+        return NULL;
     }
 
     return file_pointer;
@@ -193,7 +194,11 @@ database_file_load_entry(DatabaseFileReadCursor *cursor,
         cursor->ptr += name_len;
     }
 
-    *entry_out = db_entry_new(index_flags, previous_entry_name->str, NULL, type);
+    *entry_out = db_entry_new_with_name_len(index_flags,
+                                            previous_entry_name->str,
+                                            previous_entry_name->len,
+                                            NULL,
+                                            type);
     if ((index_flags & DATABASE_INDEX_PROPERTY_FLAG_SIZE) != 0) {
         // size: size of file/folder
         int64_t size = 0;
@@ -262,18 +267,6 @@ database_file_load_header(FILE *fp, GChecksum *checksum) {
         return false;
     }
     return true;
-}
-
-static void
-database_file_load_add_to_index_array(GHashTable *index_table, FsearchDatabaseEntry *entry) {
-    const char *root_path = db_entry_get_root_path(entry);
-    DynamicArray *index_array = g_hash_table_lookup(index_table, root_path);
-
-    if (!index_array) {
-        index_array = darray_new(1024);
-        g_hash_table_insert(index_table, (gpointer)root_path, index_array);
-    }
-    darray_add_item(index_array, entry);
 }
 
 static bool
@@ -658,7 +651,8 @@ database_file_save_entry(DatabaseFileWriteCursor *cursor,
                          GString *previous_entry_name,
                          GString *new_entry_name) {
     // init new_entry_name with the name of the current entry
-    g_string_assign(new_entry_name, db_entry_get_name_raw(entry));
+    g_string_truncate(new_entry_name, 0);
+    g_string_append_len(new_entry_name, db_entry_get_name_raw(entry), db_entry_get_name_len(entry));
 
     // name_offset: character position after which previous_entry_name and new_entry_name differ
     const uint16_t name_offset = get_name_offset(previous_entry_name->str, new_entry_name->str);
@@ -670,7 +664,7 @@ database_file_save_entry(DatabaseFileWriteCursor *cursor,
 
     // append new unique characters to previous_entry_name starting at name_offset
     g_string_erase(previous_entry_name, name_offset, -1);
-    g_string_append(previous_entry_name, new_entry_name->str + name_offset);
+    g_string_append_len(previous_entry_name, new_entry_name->str + name_offset, name_len);
 
     if (name_len > 0) {
         // name: new characters to be written to file
@@ -1243,17 +1237,6 @@ fsearch_database_file_load(const char *file_path,
     DynamicArray *sorted_files[NUM_DATABASE_INDEX_PROPERTIES] = {NULL};
     g_autoptr(FsearchDatabaseIncludeManager) include_manager = fsearch_database_include_manager_new();
     g_autoptr(FsearchDatabaseExcludeManager) exclude_manager = fsearch_database_exclude_manager_new();
-    g_autoptr(GPtrArray) includes = fsearch_database_include_manager_get_includes(include_manager);
-    g_autoptr(GPtrArray) indices = g_ptr_array_new_with_free_func((GDestroyNotify)fsearch_database_index_unref);
-    g_autoptr(GHashTable) folder_index_arrays = g_hash_table_new_full(g_str_hash,
-                                                                      g_str_equal,
-                                                                      NULL,
-                                                                      (GDestroyNotify)darray_unref);
-    g_autoptr(GHashTable) file_index_arrays = g_hash_table_new_full(g_str_hash,
-                                                                    g_str_equal,
-                                                                    NULL,
-                                                                    (GDestroyNotify)darray_unref);
-
     g_autoptr(GChecksum) checksum = g_checksum_new(G_CHECKSUM_MD5);
 
     if (!database_file_load_header(fp, checksum)) {
@@ -1263,6 +1246,23 @@ fsearch_database_file_load(const char *file_path,
     uint64_t index_flags = 0;
     if (!database_file_read_element(&index_flags, sizeof(index_flags), fp, checksum)) {
         g_debug("[db_load] failed to read index flags");
+        goto load_fail;
+    }
+
+    // Consistency guard: a database file must store its per-entry data properties (size,
+    // mtime) -- the app's default property set always indexes them. If index_flags is missing
+    // them the file is corrupt (e.g. written with a zero flag set) and loading it would surface
+    // all-zero sizes/mtime. Fail so the caller triggers a full rescan from disk to repair it.
+    // NAME and PATH/EXTENSION are derived from the entry name and are always available, so only
+    // the stored int64 properties (size, mtime) are required here.
+    const FsearchDatabaseIndexPropertyFlags required_data_flags = DATABASE_INDEX_PROPERTY_FLAG_SIZE
+                                                                 | DATABASE_INDEX_PROPERTY_FLAG_MODIFICATION_TIME;
+    if ((index_flags & required_data_flags) != required_data_flags) {
+        g_warning("[db_load] database index flags 0x%" PRIx64
+                  " are missing required data properties (size/mtime). "
+                  "The database file is corrupt and cannot be loaded; a full rescan is required "
+                  "to repair it.",
+                  index_flags);
         goto load_fail;
     }
 
@@ -1366,41 +1366,7 @@ fsearch_database_file_load(const char *file_path,
     darray_set_free_func(folders, NULL);
     darray_set_free_func(files, NULL);
 
-    DynamicArray *folders_sorted_by_path = sorted_folders[DATABASE_INDEX_PROPERTY_PATH];
-    for (uint32_t i = 0; i < darray_get_num_items(folders_sorted_by_path); i++) {
-        FsearchDatabaseEntry *folder = darray_get_item(folders_sorted_by_path, i);
-        database_file_load_add_to_index_array(folder_index_arrays, folder);
-    }
-    DynamicArray *files_sorted_by_path = sorted_files[DATABASE_INDEX_PROPERTY_PATH];
-    for (uint32_t i = 0; i < darray_get_num_items(files_sorted_by_path); i++) {
-        FsearchDatabaseEntry *file = darray_get_item(files_sorted_by_path, i);
-        database_file_load_add_to_index_array(file_index_arrays, file);
-    }
-
-    g_ptr_array_sort(includes, fsearch_database_include_compare);
-
-    for (uint32_t i = 0; i < includes->len; i++) {
-        FsearchDatabaseInclude *include = g_ptr_array_index(includes, i);
-        const char *root_path = fsearch_database_include_get_path(include);
-        DynamicArray *folder_array_index = g_hash_table_lookup(folder_index_arrays, root_path);
-        DynamicArray *file_array_index = g_hash_table_lookup(file_index_arrays, root_path);
-        if (!folder_array_index) {
-            folder_array_index = darray_new(0);
-            g_hash_table_insert(folder_index_arrays, (gpointer)root_path, folder_array_index);
-        }
-        if (!file_array_index) {
-            file_array_index = darray_new(0);
-            g_hash_table_insert(file_index_arrays, (gpointer)root_path, file_array_index);
-        }
-        FsearchDatabaseIndex *index = fsearch_database_index_new_with_content(include,
-                                                                              exclude_manager,
-                                                                              folder_array_index,
-                                                                              file_array_index,
-                                                                              index_flags);
-        g_ptr_array_add(indices, index);
-    }
-    *store_out = fsearch_database_index_store_new_with_content(indices,
-                                                               sorted_files,
+    *store_out = fsearch_database_index_store_new_with_content(sorted_files,
                                                                sorted_folders,
                                                                include_manager,
                                                                exclude_manager,

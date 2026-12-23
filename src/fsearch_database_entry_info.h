@@ -5,6 +5,7 @@
 
 #include "fsearch_database_entry.h"
 #include "fsearch_query.h"
+#include "fsearch_query_highlights.h"
 
 G_BEGIN_DECLS
 
@@ -73,7 +74,7 @@ fsearch_database_entry_info_get_selected(FsearchDatabaseEntryInfo *info);
 uint32_t
 fsearch_database_entry_info_get_index(FsearchDatabaseEntryInfo *info);
 
-GHashTable *
+FsearchQueryHighlights *
 fsearch_database_entry_info_get_highlights(FsearchDatabaseEntryInfo *info);
 
 FsearchDatabaseEntryType
