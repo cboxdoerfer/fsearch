@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
 "PO-Revision-Date: 2026-12-24 04:51+0000\n"
-"Last-Translator: justcontributor <kty5663@users.noreply.hosted.weblate.org>\n"
+"Last-Translator: Lee YunJi <yunlisa96@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/fsearch/"
 "translations/ko/>\n"
 "Language: ko\n"
@@ -362,7 +362,7 @@ msgstr "폴더 선택"
 #: src/fsearch_database_preferences_widget.c:180
 #: src/fsearch_filter_editor.c:104 src/fsearch_preferences_dialog.c:331
 msgid "_Cancel"
-msgstr "_취소"
+msgstr "취소(_C)"
 
 #: src/fsearch_database_preferences_widget.c:167
 #: src/fsearch_database_preferences_widget.c:179
@@ -738,7 +738,7 @@ msgstr "어두운 테마 활성화"
 
 #: src/fsearch_preferences.ui:97
 msgid "Enable client-side decorations (requires restart)"
-msgstr "시스템 테마 활성화 (재시작 필요)"
+msgstr "클라이언트 측 장식 활성화 (재시작 필요)"
 
 #: src/fsearch_preferences.ui:117
 msgid "Use binary units instead of decimal units"
@@ -782,7 +782,7 @@ msgstr "일반:"
 
 #: src/fsearch_preferences.ui:344
 msgid "Show highlighted search terms"
-msgstr "검색어 하일라이트 표시"
+msgstr "강조 표시된 검색어 표시"
 
 #: src/fsearch_preferences.ui:366
 msgid "Show tooltips"
@@ -1505,15 +1505,15 @@ msgstr "기부"
 
 #: src/fsearch_window.ui:387 src/menus.ui:142
 msgid "Forum"
-msgstr ""
+msgstr "포럼"
 
 #: src/fsearch_window.ui:401 src/menus.ui:146
 msgid "Bug Reports and Feature Requests"
-msgstr ""
+msgstr "버그 보고서 및 기능 요청"
 
 #: src/fsearch_window.ui:460 src/menus.ui:133
 msgid "GitHub Sponsors"
-msgstr ""
+msgstr "GitHub 스폰서"
 
 #: src/fsearch_window.ui:474 src/menus.ui:137
 msgid "PayPal"
@@ -1588,11 +1588,11 @@ msgstr "데이터베이스 업데이트"
 
 #: src/menus.ui:35
 msgid "Cancel Update"
-msgstr ""
+msgstr "업데이트 취소"
 
 #: src/menus.ui:42
 msgid "Close Window"
-msgstr ""
+msgstr "창 닫기"
 
 #: src/menus.ui:54
 msgid "_Edit"
