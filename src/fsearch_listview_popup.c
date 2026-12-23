@@ -133,7 +133,6 @@ append_application_to_menu(gpointer key, gpointer value, gpointer user_data) {
     snprintf(detailed_action, sizeof(detailed_action), "win.open_with('%s')", app_id);
 
     g_autoptr(GMenuItem) menu_item = g_menu_item_new(display_name, detailed_action);
-    g_menu_item_set_icon(menu_item, g_app_info_get_icon(app_info));
     g_menu_append_item(menu_mime, menu_item);
 }
 
