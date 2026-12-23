@@ -1335,7 +1335,7 @@ msgstr "0개 항목"
 
 #: src/fsearch_statusbar.ui:106
 msgid "Cancel"
-msgstr ""
+msgstr "취소"
 
 #: src/fsearch_statusbar.ui:153
 msgid "Index:"
@@ -1356,9 +1356,8 @@ msgid "Number of selected files"
 msgstr "검색 결과 수"
 
 #: src/fsearch_statusbar.ui:328 src/fsearch_window.ui:103
-#, fuzzy
 msgid "Cancel database update"
-msgstr "프로그램 시작 시 DB 업데이트"
+msgstr "데어터베이스 업데이트 취소"
 
 #: src/fsearch_statusbar.ui:369
 #, fuzzy
@@ -1506,13 +1505,12 @@ msgid "Show Search Button"
 msgstr "검색 버튼 표시"
 
 #: src/fsearch_window.ui:275 src/fsearch_window.ui:356 src/menus.ui:129
-#, fuzzy
 msgid "FSearch Online"
-msgstr "FSearch"
+msgstr "FSearch 온라인"
 
 #: src/fsearch_window.ui:304 src/menus.ui:161
 msgid "About"
-msgstr ""
+msgstr "프로그램 정보"
 
 #: src/fsearch_window.ui:329 src/menus.ui:47
 msgid "Quit"
