@@ -129,10 +129,9 @@ append_application_to_menu(gpointer key, gpointer value, gpointer user_data) {
     const char *display_name = g_app_info_get_display_name(app_info);
     const char *app_id = g_app_info_get_id(app_info);
 
-    char detailed_action[1024] = "";
-    snprintf(detailed_action, sizeof(detailed_action), "win.open_with('%s')", app_id);
-
-    g_autoptr(GMenuItem) menu_item = g_menu_item_new(display_name, detailed_action);
+    // app ids can contain quotes, which would make GLib abort when parsed as part of a detailed action
+    g_autoptr(GMenuItem) menu_item = g_menu_item_new(display_name, NULL);
+    g_menu_item_set_action_and_target(menu_item, "win.open_with", "s", app_id);
     g_menu_item_set_icon(menu_item, g_app_info_get_icon(app_info));
     g_menu_append_item(menu_mime, menu_item);
 }
