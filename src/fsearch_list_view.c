@@ -910,6 +910,9 @@ on_fsearch_list_view_multi_press_gesture_released(GtkGestureMultiPress *gesture,
         return;
 
     gint row_idx = fsearch_list_view_get_row_idx_for_y_view(view, y);
+    if (!is_row_idx_valid(view, row_idx)) {
+        return;
+    }
     view->cursor_idx = row_idx;
     fsearch_list_view_selection_clear_silent(view);
     fsearch_list_view_selection_toggle_silent(view, row_idx);
