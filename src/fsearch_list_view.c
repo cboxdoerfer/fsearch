@@ -113,6 +113,10 @@ struct _FsearchListView {
     gboolean drag_and_drop_started;
     gboolean single_row_selected;
 
+    // Used with threshold checks
+    gdouble press_x_view;
+    gdouble press_y_view;
+
     // An array of end_x_position for each row. For unselected rows:
     // Starting a mouse drag inside the range of 0 to "end x position" will start a drag & drop operation
     // Starting a mouse drag outside that rage will start a rubberband selection
@@ -808,6 +812,9 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
     gboolean extended_selection = FALSE;
 
     if (button_pressed == GDK_BUTTON_PRIMARY) {
+        view->press_x_view = x_view;
+        view->press_y_view = y_view;
+
         if (n_press == 1) {
             if (extend_selection) {
                 extended_selection = TRUE;
@@ -906,7 +913,13 @@ on_fsearch_list_view_multi_press_gesture_released(GtkGestureMultiPress *gesture,
     view->cursor_idx = row_idx;
     fsearch_list_view_selection_clear_silent(view);
     fsearch_list_view_selection_toggle_silent(view, row_idx);
-    if (view->single_click_activate && n_press == 1) {
+    
+    const gboolean moved_past_threshold = gtk_drag_check_threshold(GTK_WIDGET(view),
+                                                                   (gint)view->press_x_view,
+                                                                   (gint)view->press_y_view,
+                                                                   (gint)x,
+                                                                   (gint)y);
+    if (view->single_click_activate && n_press == 1 && !moved_past_threshold) {
         fsearch_list_view_emit_row_activated(view, x, row_idx);
     }
 
@@ -1142,6 +1155,9 @@ on_fsearch_list_view_bin_drag_gesture_update(GtkGestureDrag *gesture,
     // }
 
     if (view->drag_and_drop_started) {
+        if (!gtk_drag_check_threshold(GTK_WIDGET(view), 0, 0, (gint)offset_x, (gint)offset_y)) {
+            return;
+        }
         view->drag_and_drop_started = FALSE;
         g_signal_emit(view, signals[FSEARCH_LIST_VIEW_SIGNAL_DRAG], 0);
         return;
