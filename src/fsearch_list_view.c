@@ -2438,7 +2438,7 @@ fsearch_list_view_set_single_click_activate(FsearchListView *view, gboolean valu
 
 void
 fsearch_list_view_set_row_drag_end_position(FsearchListView *view, int32_t row, gint end_x) {
-    const guint num_rows_in_view = fsearch_list_view_num_rows_for_view_height(view) * 2;
+    const guint num_rows_in_view = MAX(fsearch_list_view_num_rows_for_view_height(view), 0) * 2;
     if (num_rows_in_view > view->row_drag_end_position_array_size) {
         view->row_drag_end_position_array_size = num_rows_in_view;
         view->row_drag_end_position_array = g_renew(gint, view->row_drag_end_position_array, num_rows_in_view);
