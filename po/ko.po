@@ -798,7 +798,7 @@ msgstr "열 구성 기억하기"
 
 #: src/fsearch_preferences.ui:429
 msgid "Remember sort order"
-msgstr "정렬 옵션 기억하기"
+msgstr "정렬 순서 기억"
 
 #: src/fsearch_preferences.ui:450
 msgid "Open path with double click in path column"
@@ -806,7 +806,7 @@ msgstr "경로 열을 두 번 클릭하여 경로 열기"
 
 #: src/fsearch_preferences.ui:471
 msgid "Single click to open"
-msgstr "마우스 클릭으로 열기"
+msgstr "클릭 한 번으로 열기"
 
 #: src/fsearch_preferences.ui:492
 msgid "Launch desktop files"
@@ -854,7 +854,7 @@ msgstr "검색 결과가 없으면 결과 숨김"
 
 #: src/fsearch_preferences.ui:769
 msgid "Match case when query contains at least one upper case character"
-msgstr "쿼리에 하나 이상의 대문자가 포함된 경우 대/소문자 일치"
+msgstr "쿼리에 대문자가 하나 이상 포함된 경우 대/소문자 일치"
 
 #: src/fsearch_preferences.ui:801
 msgid "Filter:"
