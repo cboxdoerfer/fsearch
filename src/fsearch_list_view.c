@@ -1162,7 +1162,11 @@ on_fsearch_list_view_bin_drag_gesture_update(GtkGestureDrag *gesture,
             return;
         }
         view->drag_and_drop_started = FALSE;
-        g_signal_emit(view, signals[FSEARCH_LIST_VIEW_SIGNAL_DRAG], 0);
+        
+        // Pass on the event which triggered the drag
+        GdkEventSequence *sequence = gtk_gesture_single_get_current_sequence(GTK_GESTURE_SINGLE(gesture));
+        const GdkEvent *event = gtk_gesture_get_last_event(GTK_GESTURE(gesture), sequence);
+        g_signal_emit(view, signals[FSEARCH_LIST_VIEW_SIGNAL_DRAG], 0, event);
         return;
     }
 
@@ -2005,7 +2009,8 @@ fsearch_list_view_class_init(FsearchListViewClass *klass) {
                NULL,
                NULL,
                G_TYPE_NONE,
-               0);
+               1,
+               GDK_TYPE_EVENT | G_SIGNAL_TYPE_STATIC_SCOPE);
 
     gtk_widget_class_set_css_name(widget_class, "treeview");
 }

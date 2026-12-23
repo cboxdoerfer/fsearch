@@ -880,10 +880,10 @@ on_drag_data_get(GtkWidget *widget, GdkDragContext *context, GtkSelectionData *s
 }
 
 static void
-on_drag(FsearchListView *lv, gpointer user_data) {
+on_drag(FsearchListView *lv, GdkEvent *event, gpointer user_data) {
     GtkTargetEntry targets[] = {{"text/uri-list", 0, 0}};
     GtkTargetList *target_list = gtk_target_list_new(targets, G_N_ELEMENTS(targets));
-    gtk_drag_begin_with_coordinates(GTK_WIDGET(lv), target_list, GDK_ACTION_COPY | GDK_ACTION_MOVE, GDK_BUTTON_PRIMARY, NULL, -1, -1);
+    gtk_drag_begin_with_coordinates(GTK_WIDGET(lv), target_list, GDK_ACTION_COPY | GDK_ACTION_MOVE, GDK_BUTTON_PRIMARY, event, -1, -1);
     gtk_target_list_unref(target_list);
 }
 
