@@ -123,6 +123,8 @@ struct _FsearchListView {
     gdouble press_y_view;
 
     gint press_row_idx;
+    // Whether the last press scrolled its row into view
+    gboolean press_scrolled_view;
 
     // The horizontal area of a row which starts a drag and drop operation instead of a
     // rubberband selection when dragging an unselected row.
@@ -781,8 +783,13 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                                                  gdouble y_view,
                                                  FsearchListView *view) {
     guint button_pressed = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
-    
+
+    // The previous press may have scrolled the clicked row into view, shifting the rows
+    // under the pointer. double click should act on the row of the first press, so we
+    // save that here
+    const gint prev_press_row_idx = view->press_row_idx;
     view->press_row_idx = UNSET_ROW;
+    view->press_scrolled_view = FALSE;
 
     // gtk_widget_grab_focus(GTK_WIDGET(view));
     if (button_pressed > 3) {
@@ -811,6 +818,9 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
     fsearch_list_view_get_selection_modifiers(view, &modify_selection, &extend_selection);
 
     int row_idx = fsearch_list_view_get_row_idx_for_y_view(view, y_view);
+    if (button_pressed == GDK_BUTTON_PRIMARY && n_press > 1 && is_row_idx_valid(view, prev_press_row_idx)) {
+        row_idx = prev_press_row_idx; // Adjust row index if double clicking and row has shifted under the pointer
+    }
 
     // In modify selection mode (i.e. while Ctrl is pressed) the selection must not be cleared
     if (!is_row_idx_valid(view, row_idx) && !modify_selection) {
@@ -863,7 +873,9 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                 }
             }
             fsearch_list_view_selection_changed(view);
+            const int vscroll_before = get_vscroll_pos(view);
             fsearch_list_view_scroll_row_into_view(view, row_idx);
+            view->press_scrolled_view = get_vscroll_pos(view) != vscroll_before;
         }
 
         if (n_press == 2 && !view->single_click_activate) {
@@ -1062,6 +1074,14 @@ update_rubberband_selection(FsearchListView *view) {
     if (!view->rubberband_drag_mode) {
         return;
     }
+
+    if (view->rubberband_state == RUBBERBAND_SELECT_WAITING && view->press_scrolled_view
+        && is_row_idx_valid(view, view->press_row_idx)) {
+        // The press may have scrolled the pressed row into view which makes the rubberband selection starting point
+        // look wrong. Adjust it to the horizontal middle of the scrolled into view row
+        view->rubberband_start_y_canvas = view->press_row_idx * view->row_height + view->row_height / 2;
+    }
+
     gdouble rubberband_drag_offset_x;
     gdouble rubberband_drag_offset_y;
     gtk_gesture_drag_get_offset(GTK_GESTURE_DRAG(view->rubberband_drag_gesture),
@@ -1477,7 +1497,9 @@ on_fsearch_list_view_adjustment_changed(GtkAdjustment *adjustment, FsearchListVi
         // We don't receive motion events while scrolling, because the mouse cursor usually doesn't move,
         // but we still need to update the hovered index and rubberband, since the content below the cursor moves.
         update_hovered_idx_for_current_cursor_position(view);
-        update_rubberband_selection(view);
+        if (view->rubberband_state == RUBBERBAND_SELECT_ACTIVE) {
+            update_rubberband_selection(view);
+        }
     }
 }
 
@@ -2044,6 +2066,7 @@ fsearch_list_view_init(FsearchListView *view) {
 
     view->extend_started_idx = UNSET_ROW;
     view->press_row_idx = UNSET_ROW;
+    view->press_scrolled_view = FALSE;
 
     view->scroll_timeout = 0;
 
