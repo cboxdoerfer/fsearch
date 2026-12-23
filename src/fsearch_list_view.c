@@ -122,6 +122,8 @@ struct _FsearchListView {
     gdouble press_x_view;
     gdouble press_y_view;
 
+    gint press_row_idx;
+
     // The horizontal area of a row which starts a drag and drop operation instead of a
     // rubberband selection when dragging an unselected row.
     FsearchListViewDragZone *row_drag_zone_array;
@@ -779,6 +781,8 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                                                  gdouble y_view,
                                                  FsearchListView *view) {
     guint button_pressed = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
+    
+    view->press_row_idx = UNSET_ROW;
 
     // gtk_widget_grab_focus(GTK_WIDGET(view));
     if (button_pressed > 3) {
@@ -818,7 +822,8 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
 
     if (button_pressed == GDK_BUTTON_PRIMARY) {
         view->press_x_view = x_view;
-        view->press_y_view = y_view;
+        view->press_y_view = y_view;        
+        view->press_row_idx = row_idx;
 
         if (n_press == 1) {
             if (extend_selection) {
@@ -858,6 +863,7 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                 }
             }
             fsearch_list_view_selection_changed(view);
+            fsearch_list_view_scroll_row_into_view(view, row_idx);
         }
 
         if (n_press == 2 && !view->single_click_activate) {
@@ -913,7 +919,8 @@ on_fsearch_list_view_multi_press_gesture_released(GtkGestureMultiPress *gesture,
     if(modify_selection || extend_selection)
         return;
 
-    gint row_idx = fsearch_list_view_get_row_idx_for_y_view(view, y);
+    // Use the row from the press, not the release position: the press may have scrolled the view
+    const gint row_idx = view->press_row_idx;
     if (!is_row_idx_valid(view, row_idx)) {
         return;
     }
@@ -2036,6 +2043,7 @@ fsearch_list_view_init(FsearchListView *view) {
     view->highlight_cursor_idx = FALSE;
 
     view->extend_started_idx = UNSET_ROW;
+    view->press_row_idx = UNSET_ROW;
 
     view->scroll_timeout = 0;
 
