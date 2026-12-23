@@ -1514,11 +1514,11 @@ msgstr "프로그램 정보"
 
 #: src/fsearch_window.ui:329 src/menus.ui:47
 msgid "Quit"
-msgstr ""
+msgstr "모든 창 종료"
 
 #: src/fsearch_window.ui:372 src/fsearch_window.ui:443 src/menus.ui:131
 msgid "Donate"
-msgstr ""
+msgstr "기부"
 
 #: src/fsearch_window.ui:387 src/menus.ui:142
 msgid "Forum"
