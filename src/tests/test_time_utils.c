@@ -1,4 +1,5 @@
 #include <glib.h>
+#include <time.h>
 
 #include <src/fsearch_time_utils.h>
 
@@ -61,9 +62,42 @@ test_parse_time_interval(void) {
     }
 }
 
+static void
+test_parse_time_interval_seconds(void) {
+    typedef struct {
+        const char *string;
+        int64_t expected_length;
+    } FsearchTestTimeIntervalLengthContext;
+
+    FsearchTestTimeIntervalLengthContext strings[] = {
+        {"pastsecond", 1},
+        {"pastsec", 1},
+        {"past10seconds", 10},
+        {"past30sec", 30},
+        {"lastsecond", 1},
+        {"last2seconds", 2},
+        {"thissecond", 0},
+    };
+
+    for (gint i = 0; i < G_N_ELEMENTS(strings); ++i) {
+        FsearchTestTimeIntervalLengthContext *ctx = &strings[i];
+        int64_t time_start = 0;
+        int64_t time_end = 0;
+
+        const int64_t time_before = time(NULL);
+        g_assert_true(fsearch_date_time_parse_interval(ctx->string, &time_start, &time_end));
+        const int64_t time_after = time(NULL);
+
+        g_assert_cmpint(time_end, >=, time_before);
+        g_assert_cmpint(time_end, <=, time_after);
+        g_assert_cmpint(time_end - time_start, ==, ctx->expected_length);
+    }
+}
+
 int
 main(int argc, char *argv[]) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/FSearch/time_utils/parse_time_interval", test_parse_time_interval);
+    g_test_add_func("/FSearch/time_utils/parse_time_interval_seconds", test_parse_time_interval_seconds);
     return g_test_run();
 }
