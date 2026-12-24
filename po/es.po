@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: FSearch 0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
-"PO-Revision-Date: 2026-07-21 15:01+0000\n"
-"Last-Translator: Libre <6n0n1m0s@proton.me>\n"
+"PO-Revision-Date: 2026-12-24 04:51+0000\n"
+"Last-Translator: Arturo <art-2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/fsearch/"
 "translations/es/>\n"
 "Language: es\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/io.github.cboxdoerfer.FSearch.desktop.in.in:4 src/main.c:35
 msgid "FSearch"
@@ -1348,6 +1348,21 @@ msgid ""
 "\t• <b>Applies To:</b> Whether the rule affects <i>Files</i>, <i>Folders</i> "
 "or both."
 msgstr ""
+"<b>Reglas de exclusión:</b>\n"
+"\n"
+"Esta lista incluye las reglas para archivos y carpetas que se desean excluir "
+"de la base de datos.\n"
+"\t• <b>Activo:</b> Si se activa, Se aplica la regla y se excluyen los "
+"elementos que coinciden.\n"
+"\t• <b>Patrón:</b> El texto se comparó con cada elemento y es interpretado "
+"según el tipo.\n"
+"\t• <b>Tipo:</b> Como el patrón es interpretado — <i>Literal</i> (texto "
+"exacto), <i>Comodín</i> (usar * y ?) o <i>Expresión regular</i>.\n"
+"\t• <b>Coincidencia:</b> Si el patrón se compara con la<i>Ruta completa</i> "
+"del elemento o solo con su <i>Nombre de archivo base</i> (nombre sin la ruta)"
+".\n"
+"\t• <b>Aplicar a:</b> Si la regla aplica <i>Archivos</i>, <i>Carpetas</i> o "
+"ambos."
 
 #: src/fsearch_preferences.ui:1370
 msgid ""
@@ -1671,7 +1686,6 @@ msgid "<big><b>File System Monitoring</b></big>"
 msgstr "<big><b>Monitoreo del sistema de archivos</b></big>"
 
 #: src/fsearch_welcome_dialog.ui:163
-#, fuzzy
 msgid ""
 "You can now actively watch individual folders to eliminate frequent rescans. "
 "File changes then appear in your search results immediately.\n"
@@ -1695,10 +1709,8 @@ msgstr ""
 "a>"
 
 #: src/fsearch_welcome_dialog.ui:232
-#, fuzzy
 msgid "<big><b>Folder-Specific Rescan Schedules</b></big>"
-msgstr ""
-"<big><b>Planificaciones de re‐análisis específicos de carpetas</b></big>"
+msgstr "<big><b>Planificaciones de reanálisis específico de carpetas</b></big>"
 
 #: src/fsearch_welcome_dialog.ui:246
 msgid ""
