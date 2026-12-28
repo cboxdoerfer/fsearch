@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: FSearch 0.1beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-18 13:55+0200\n"
-"PO-Revision-Date: 2026-06-26 13:01+0000\n"
-"Last-Translator: Golden Axolotl <gardevg@proton.me>\n"
+"PO-Revision-Date: 2026-12-29 06:51+0000\n"
+"Last-Translator: Kalam Mekhar <cybercop@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Bulgarian <https://hosted.weblate.org/projects/fsearch/"
 "translations/bg/>\n"
 "Language: bg\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.7.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: data/io.github.cboxdoerfer.FSearch.desktop.in.in:4 src/main.c:35
 msgid "FSearch"
@@ -192,18 +192,16 @@ msgstr ""
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:97
 msgid "Reduce memory usage"
-msgstr ""
+msgstr "Ограничаване на потреблението на памет"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:98
 msgid "Add contextual help for all preferences"
-msgstr ""
+msgstr "Добавяне на контекстна помощ за всички предпочитания"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:99
-#, fuzzy
-#| msgid "and tons of bug fixes, translation updates and smaller improvements"
 msgid "Numerous bug fixes and stability and performance improvements"
 msgstr ""
-"и тонове корекции на грешки, актуализации на превода и по-малки подобрения"
+"Множество поправки на грешки, подобрения в стабилността и производителността"
 
 #: data/io.github.cboxdoerfer.FSearch.metainfo.xml.in:106
 msgid "New search engine"
@@ -331,10 +329,8 @@ msgstr ""
 "възможности"
 
 #: src/fsearch.c:330
-#, fuzzy
-#| msgid "Loading Database…"
 msgid "Saving database and config…"
-msgstr "Зареждане на базата с данни…"
+msgstr "Запазване на базата данни и конфигурацията…"
 
 #: src/fsearch.c:807
 msgid "Open a new application window"
@@ -550,12 +546,9 @@ msgid "Failed to get application information"
 msgstr "Не може да бъде взета информация за приложението"
 
 #: src/fsearch_file_utils.c:384 src/fsearch_file_utils.c:515
-#, fuzzy
-#| msgctxt "Will be followed by the path of the folder."
-#| msgid "Error while opening folder"
 msgctxt "Will be followed by the file path."
 msgid "Error when opening file"
-msgstr "Грешка при отварянето на папката"
+msgstr "Грешка при отварянето на файла"
 
 #: src/fsearch_file_utils.c:386 src/fsearch_file_utils.c:517
 msgid "No default application registered"
@@ -1240,6 +1233,11 @@ msgid ""
 "include that folder in the database. This is useful for adding a path "
 "directly without browsing for it."
 msgstr ""
+"<b>Добавяне на конкретен път:</b>\n"
+"\n"
+"Въведете тук пълния път до дадена папка и щракнете върху бутона до него, за "
+"да включите тази папка в базата данни. Това е полезно за директно добавяне "
+"на път, без да се налага да го търсите ръчно."
 
 #: src/fsearch_preferences.ui:1258
 msgid ""
@@ -1262,6 +1260,15 @@ msgid ""
 "system resources per watched folder. For large directory trees with many "
 "files the system may run out of resources to watch them all."
 msgstr ""
+"<b>Опит за наблюдение:</b>\n"
+"\n"
+"Ако е активирано, FSearch следи тази папка за промени и автоматично поддържа "
+"базата данни актуална, така че да не се налага ръчно повторно сканиране.\n"
+"\n"
+"Наблюдението не се поддържа от всички файлови системи и изисква известно "
+"количество системни ресурси за всяка наблюдавана папка. При големи дървета "
+"от директории с множество файлове е възможно системните ресурси да не са "
+"достатъчни за наблюдение на всички тях."
 
 #: src/fsearch_preferences.ui:1294
 msgid ""
@@ -1270,6 +1277,11 @@ msgid ""
 "If enabled, this folder is rescanned every time FSearch starts, so the "
 "database reflects any changes made while FSearch wasn't running."
 msgstr ""
+"<b>Сканиране след стартиране:</b>\n"
+"\n"
+"Ако е активирано, тази папка се сканира повторно при всяко стартиране на "
+"FSearch, така че базата данни да отразява всички промени, настъпили през "
+"времето, когато FSearch не е бил стартиран."
 
 #: src/fsearch_preferences.ui:1311
 msgid ""
@@ -1279,6 +1291,11 @@ msgid ""
 "folder. Mounted file systems below it (e.g. external drives or network "
 "shares) are skipped."
 msgstr ""
+"<b>Ограничаване до една файлова система:</b>\n"
+"\n"
+"Ако е активирано, FSearch няма да преминава границите на файловата система "
+"при сканиране на тази папка. Монтираните файлови системи в нея (напр. външни "
+"дискове или мрежови споделени ресурси) се пропускат."
 
 #: src/fsearch_preferences.ui:1328
 msgid ""
@@ -1290,6 +1307,14 @@ msgid ""
 "This is useful for folders on file systems that can't be monitored for "
 "changes."
 msgstr ""
+"<b>Пресканиране на всеки:</b>\n"
+"\n"
+"Ако е активирано, тази папка се сканира автоматично повторно през зададения "
+"интервал. Използвайте полетата за часове и минути, за да зададете колко "
+"често да се извършва повторното сканиране.\n"
+"\n"
+"Това е полезно за папки във файлови системи, които не могат да бъдат "
+"наблюдавани за промени."
 
 #: src/fsearch_preferences.ui:1347
 msgid ""
@@ -1310,6 +1335,26 @@ msgid ""
 "\t• <b>Applies To:</b> Whether the rule affects <i>Files</i>, <i>Folders</i> "
 "or both."
 msgstr ""
+"<b>Правила за изключване:</b>\n"
+"\n"
+"Този списък съдържа правила за файловете и папките, които искате да "
+"изключите от базата данни. \n"
+"\n"
+"\t• <b>Активно:</b> Ако е активирано, правилото се прилага и съответстващите "
+"елементи се изключват.\n"
+"\n"
+"\t• <b>Шаблон:</b> Текстът, който се сравнява с всеки елемент и се "
+"интерпретира според зададения „Тип“.\n"
+"\n"
+"\t• <b>Тип:</b> Начинът, по който се интерпретира шаблонът — <i>Буквален</i> "
+"(точен текст), <i>Шаблон с маски</i> (използващ * и ?) или <i>Регулярен "
+"израз</i> (Regex).\n"
+"\n"
+"\t• <b>Съответствие:</b> Дали шаблонът се сравнява с <i>Пълния път</i> до "
+"елемента, или само с неговото <i>Име</i> (името без пътя).\n"
+"\n"
+"\t• <b>Прилага се за:</b>Дали правилото засяга <i>Файлове</i>, <i>Папки</i> "
+"или и двете."
 
 #: src/fsearch_preferences.ui:1370
 msgid ""
@@ -1318,6 +1363,11 @@ msgid ""
 "This adds a new, empty rule to the list. Edit its Pattern, Type, Match and "
 "Applies To columns to control what gets excluded from the database."
 msgstr ""
+"<b>Добавяне на правило за изключване:</b>\n"
+"\n"
+"Това добавя ново, празно правило към списъка. Редактирайте колоните Шаблон, "
+"Тип, Съвпадение и Прилага се за, за да определите какво да бъде изключено от "
+"базата данни."
 
 #: src/fsearch_preferences.ui:1387
 #, fuzzy
