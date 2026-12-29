@@ -504,7 +504,6 @@ on_sort_finished(FsearchDatabase *db, guint id, FsearchDatabaseSearchInfo *info,
 
     if (win) {
         if (!info) {
-            g_clear_pointer(&win->work_sort, fsearch_database_work_unref);
             return;
         }
         if (!sort_info_matches_tracked_work(win, info)) {
@@ -554,7 +553,6 @@ on_search_finished(FsearchDatabase *db, guint id, FsearchDatabaseSearchInfo *inf
 
     if (win) {
         if (!info) {
-            g_clear_pointer(&win->work_search, fsearch_database_work_unref);
             return;
         }
         if (!search_info_matches_tracked_work(win, info)) {
