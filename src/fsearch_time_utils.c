@@ -288,21 +288,27 @@ FsearchDateTimeConstant suffix_plural_constants[] = {
 //             tm->tm_isdst);
 // }
 
+static int32_t
+parse_date_type_prefix(const char **str) {
+    int32_t date_type = FSEARCH_DATE_REFERS_TO_PAST;
+    for (uint32_t i = 0; i < G_N_ELEMENTS(prefix_constants); ++i) {
+        if (g_str_has_prefix(*str, prefix_constants[i].format)) {
+            date_type = prefix_constants[i].val;
+            *str += strlen(prefix_constants[i].format);
+        }
+    }
+    return date_type;
+}
+
 static bool
 parse_implicit_date_time_constants(const char *str, struct tm *start, struct tm *end) {
     g_assert(start);
     g_assert(end);
 
     const char *s = str;
-    int32_t date_type = FSEARCH_DATE_REFERS_TO_PAST;
 
     // Check if there's a prefix (e.g. last, this)
-    for (uint32_t i = 0; i < G_N_ELEMENTS(prefix_constants); ++i) {
-        if (g_str_has_prefix(s, prefix_constants[i].format)) {
-            date_type = prefix_constants[i].val;
-            s += strlen(prefix_constants[i].format);
-        }
-    }
+    const int32_t date_type = parse_date_type_prefix(&s);
 
     // Check if there's a number
     FsearchDateTimeType type = NUM_FSEARCH_DATE_TIME_TYPES;
@@ -465,6 +471,15 @@ round_down_tm_to_reference_with_date_time_accuracy(struct tm *tm, struct tm *tm_
         lower_clamp_tm(tm, tm_reference);
     }
     return true;
+}
+
+bool
+fsearch_date_time_is_duration(const char *str) {
+    struct tm tm_start = {};
+    struct tm tm_end = {};
+    const char *s = str;
+    return parse_date_type_prefix(&s) == FSEARCH_DATE_REFERS_TO_PAST
+           && parse_implicit_date_time_constants(str, &tm_start, &tm_end);
 }
 
 bool

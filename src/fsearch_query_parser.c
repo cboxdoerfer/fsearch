@@ -326,14 +326,28 @@ parse_function_childfoldercount(FsearchQueryParseContext *parse_ctx, bool is_emp
                                   parse_integer);
 }
 
+static bool
+parse_date_limit(const char *str, int64_t *time_start_out, int64_t *time_end_out) {
+    if (!fsearch_date_time_parse_interval(str, time_start_out, time_end_out)) {
+        return false;
+    }
+    if (fsearch_date_time_is_duration(str)) {
+        // E.g. dm:>2weeks means newer than two weeks ago, so only the start of the interval matters
+        *time_end_out = *time_start_out + 1;
+    }
+    return true;
+}
+
 static GList *
 parse_function_date_modified(FsearchQueryParseContext *parse_ctx, bool is_empty_field, FsearchQueryFlags flags) {
+    const FsearchQueryToken token = fsearch_query_lexer_peek_next_token(parse_ctx->lexer, NULL);
+    const bool is_limit = token == FSEARCH_QUERY_TOKEN_GREATER || token == FSEARCH_QUERY_TOKEN_SMALLER_EQ;
     return parse_numeric_function(parse_ctx,
                                   is_empty_field,
                                   flags,
                                   "date-modified",
                                   fsearch_query_node_new_date_modified,
-                                  fsearch_date_time_parse_interval);
+                                  is_limit ? parse_date_limit : fsearch_date_time_parse_interval);
 }
 
 static GList *

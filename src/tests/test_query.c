@@ -2,6 +2,7 @@
 #include <glib.h>
 #include <locale.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include <src/fsearch_limits.h>
 #include <src/fsearch_query.h>
@@ -297,6 +298,78 @@ test_main(void) {
     }
 }
 
+static bool
+is_date_modified_match(const char *needle, time_t mtime) {
+    FsearchFilterManager *manager = fsearch_filter_manager_new_with_defaults();
+    FsearchQuery *q = fsearch_query_new(needle, NULL, manager, 0, "debug_query");
+    FsearchDatabaseEntry *entry = db_entry_new_with_attributes(DATABASE_INDEX_PROPERTY_FLAG_MODIFICATION_TIME,
+                                                               "test",
+                                                               NULL,
+                                                               DATABASE_ENTRY_TYPE_FILE,
+                                                               DATABASE_INDEX_PROPERTY_MODIFICATION_TIME,
+                                                               (int64_t)mtime,
+                                                               DATABASE_INDEX_PROPERTY_NONE);
+    FsearchQueryMatchData *match_data = fsearch_query_match_data_new(NULL, NULL);
+    fsearch_query_match_data_set_entry(match_data, entry);
+
+    const bool found = fsearch_query_match(q, match_data);
+    g_clear_pointer(&manager, fsearch_filter_manager_unref);
+    g_clear_pointer(&q, fsearch_query_unref);
+    g_clear_pointer(&match_data, fsearch_query_match_data_free);
+    return found;
+}
+
+static void
+test_date_modified_comparison(void) {
+    typedef struct DateTest {
+        const char *needle;
+        int year, month, day, hour, minute, second;
+        bool result;
+    } DateTest;
+
+    DateTest tests[] = {
+        {"dm:>2020", 2020, 1, 1, 0, 0, 1, false},
+        {"dm:>2020", 2020, 12, 31, 23, 59, 59, false},
+        {"dm:>2020", 2021, 1, 1, 0, 0, 0, true},
+        {"dm:>=2020", 2019, 12, 31, 23, 59, 59, false},
+        {"dm:>=2020", 2020, 1, 1, 0, 0, 0, true},
+        {"dm:<2020", 2019, 12, 31, 23, 59, 59, true},
+        {"dm:<2020", 2020, 1, 1, 0, 0, 0, false},
+        {"dm:<=2020", 2020, 1, 1, 0, 0, 1, true},
+        {"dm:<=2020", 2020, 12, 31, 23, 59, 59, true},
+        {"dm:<=2020", 2021, 1, 1, 0, 0, 0, false},
+        {"dm:=2020", 2020, 12, 31, 23, 59, 59, true},
+        {"dm:=2020", 2021, 1, 1, 0, 0, 0, false},
+        {"dm:>2020-02", 2020, 2, 29, 12, 0, 0, false},
+        {"dm:>2020-02", 2020, 3, 1, 0, 0, 0, true},
+        {"dm:<=2020-02-29", 2020, 2, 29, 12, 0, 0, true},
+        {"dm:<=2020-02-29", 2020, 3, 1, 0, 0, 0, false},
+        {"dm:>\"2020-02-29 12:30:15\"", 2020, 2, 29, 12, 30, 15, false},
+        {"dm:>\"2020-02-29 12:30:15\"", 2020, 2, 29, 12, 30, 16, true},
+    };
+
+    for (uint32_t i = 0; i < G_N_ELEMENTS(tests); i++) {
+        DateTest *t = &tests[i];
+        g_autoptr(GDateTime)
+            date = g_date_time_new_local(t->year, t->month, t->day, t->hour, t->minute, t->second);
+        const bool found = is_date_modified_match(t->needle, (time_t)g_date_time_to_unix(date));
+        if (found != t->result) {
+            g_printerr("[%s] test %d should%s match\n", t->needle, i, t->result ? "" : " NOT");
+        }
+        g_assert_true(found == t->result);
+    }
+
+    const time_t now = time(NULL);
+    const time_t day = 24 * 60 * 60;
+    g_assert_true(is_date_modified_match("dm:<=today", now));
+    g_assert_false(is_date_modified_match("dm:>today", now));
+    // Durations are relative to now, so they refer to the point in time when they started
+    g_assert_true(is_date_modified_match("dm:>2weeks", now - 7 * day));
+    g_assert_false(is_date_modified_match("dm:>2weeks", now - 21 * day));
+    g_assert_false(is_date_modified_match("dm:<=2weeks", now - 7 * day));
+    g_assert_true(is_date_modified_match("dm:<=2weeks", now - 21 * day));
+}
+
 static void
 test_turkic_case_mapping(void) {
     if (set_locale("tr_TR.UTF-8")) {
@@ -372,6 +445,7 @@ int
 main(int argc, char *argv[]) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/FSearch/query/main", test_main);
+    g_test_add_func("/FSearch/query/date_modified_comparison", test_date_modified_comparison);
     g_test_add_func("/FSearch/query/mappings_turkic", test_turkic_case_mapping);
     g_test_add_func("/FSearch/query/mappings_german", test_german_case_mapping);
     return g_test_run();
