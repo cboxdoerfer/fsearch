@@ -174,6 +174,9 @@ subtract_from_tm(struct tm tm, FsearchDateTimeType type, gint num) {
     case FSEARCH_DATE_TIME_TYPE_MINUTE:
         tm_res.tm_min -= num;
         break;
+    case FSEARCH_DATE_TIME_TYPE_SECOND:
+        tm_res.tm_sec -= num;
+        break;
     default:
         break;
     }
@@ -192,6 +195,8 @@ round_down_tm_with_date_time_accuracy(struct tm tm, FsearchDateTimeType type) {
     mktime(&tm);
 
     switch (type) {
+    case FSEARCH_DATE_TIME_TYPE_SECOND:
+        tm_res.tm_sec = tm.tm_sec;
     case FSEARCH_DATE_TIME_TYPE_MINUTE:
         tm_res.tm_min = tm.tm_min;
     case FSEARCH_DATE_TIME_TYPE_HOUR:
