@@ -316,6 +316,7 @@ is_date_modified_match(const char *needle, time_t mtime) {
     g_clear_pointer(&manager, fsearch_filter_manager_unref);
     g_clear_pointer(&q, fsearch_query_unref);
     g_clear_pointer(&match_data, fsearch_query_match_data_free);
+    g_clear_pointer(&entry, db_entry_free);
     return found;
 }
 
