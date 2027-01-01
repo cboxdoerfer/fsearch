@@ -13,7 +13,7 @@
 #include <stdint.h>
 #include <sys/stat.h>
 
-#define THUMBNAIL_CACHE_MAX_ENTRIES 256
+#define THUMBNAIL_CACHE_MAX_ENTRIES 4096
 #define THUMBNAIL_CACHE_MAX_BYTES (96 * 1024 * 1024)
 
 typedef struct {
