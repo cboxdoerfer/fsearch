@@ -97,10 +97,24 @@ fsearch_query_node_new_date_modified(FsearchQueryFlags flags,
                                      int64_t dm_start,
                                      int64_t dm_end,
                                      FsearchQueryNodeComparison comp_type) {
-    if (comp_type == FSEARCH_QUERY_NODE_COMPARISON_EQUAL) {
-        // For dates we need to convert comparisons for equality to ranges.
+    // Dates refer to a whole interval, not only to its first second
+    switch (comp_type) {
+    case FSEARCH_QUERY_NODE_COMPARISON_EQUAL:
         // E.g. dm:=january doesn't mean 1 January 00:00 but the whole January
         comp_type = FSEARCH_QUERY_NODE_COMPARISON_RANGE;
+        break;
+    case FSEARCH_QUERY_NODE_COMPARISON_GREATER:
+        // E.g. dm:>january starts with 1 February 00:00
+        dm_start = dm_end;
+        comp_type = FSEARCH_QUERY_NODE_COMPARISON_GREATER_EQ;
+        break;
+    case FSEARCH_QUERY_NODE_COMPARISON_SMALLER_EQ:
+        // E.g. dm:<=january includes the whole January
+        dm_start = dm_end;
+        comp_type = FSEARCH_QUERY_NODE_COMPARISON_SMALLER;
+        break;
+    default:
+        break;
     }
     return new_numeric_node(dm_start,
                             dm_end,
