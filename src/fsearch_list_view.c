@@ -17,6 +17,7 @@
 #define ROW_HEIGHT_DEFAULT 30
 #define MIN_COLUMN_WIDTH 30
 #define COLUMN_RESIZE_AREA_WIDTH 6
+#define DEFAULT_MAX_ROWS_IN_VIEWPORT 200
 
 typedef enum {
     RUBBERBAND_SELECT_INACTIVE,
@@ -24,6 +25,11 @@ typedef enum {
     RUBBERBAND_SELECT_ACTIVE,
     NUM_RUBBERBAND_SELECT,
 } FsearchListviewRubberbandState;
+
+typedef struct {
+    gint start_x;
+    gint end_x;
+} FsearchListViewDragZone;
 
 struct _FsearchListView {
     GtkContainer parent_instance;
@@ -108,6 +114,22 @@ struct _FsearchListView {
     FsearchListViewUnselectAllFunc unselect_func;
     FsearchListViewNumSelectedFunc num_selected_func;
     gpointer selection_user_data;
+
+    gboolean drag_and_drop_started;
+    gboolean single_row_selected;
+
+    // Used with threshold checks
+    gdouble press_x_view;
+    gdouble press_y_view;
+
+    gint press_row_idx;
+    // Whether the last press scrolled its row into view
+    gboolean press_scrolled_view;
+
+    // The horizontal area of a row which starts a drag and drop operation instead of a
+    // rubberband selection when dragging an unselected row.
+    FsearchListViewDragZone *row_drag_zone_array;
+    guint row_drag_zone_array_size;
 };
 
 enum {
@@ -116,7 +138,7 @@ enum {
     UNSET_ROW = -3,
 };
 
-enum { FSEARCH_LIST_VIEW_SIGNAL_ROW_ACTIVATED, FSEARCH_LIST_VIEW_SIGNAL_POPUP, NUM_FSEARCH_LIST_VIEW_SIGNALS };
+enum { FSEARCH_LIST_VIEW_SIGNAL_ROW_ACTIVATED, FSEARCH_LIST_VIEW_SIGNAL_POPUP, FSEARCH_LIST_VIEW_SIGNAL_DRAG, NUM_FSEARCH_LIST_VIEW_SIGNALS };
 
 static guint signals[NUM_FSEARCH_LIST_VIEW_SIGNALS];
 
@@ -737,6 +759,12 @@ fsearch_list_view_get_selection_modifiers(FsearchListView *view, gboolean *modif
     }
 }
 
+static gboolean
+is_row_drag_position(FsearchListView *view, int32_t row, gdouble x) {
+    const guint idx = row % view->row_drag_zone_array_size;
+    return x >= view->row_drag_zone_array[idx].start_x && x <= view->row_drag_zone_array[idx].end_x;
+}
+
 static void
 fsearch_list_view_emit_row_activated(FsearchListView *view, gdouble x_view, int row_idx) {
     // Clicks right of the last column don't hit any column, but must still activate the row
@@ -755,6 +783,13 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                                                  gdouble y_view,
                                                  FsearchListView *view) {
     guint button_pressed = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
+
+    // The previous press may have scrolled the clicked row into view, shifting the rows
+    // under the pointer. double click should act on the row of the first press, so we
+    // save that here
+    const gint prev_press_row_idx = view->press_row_idx;
+    view->press_row_idx = UNSET_ROW;
+    view->press_scrolled_view = FALSE;
 
     // gtk_widget_grab_focus(GTK_WIDGET(view));
     if (button_pressed > 3) {
@@ -783,6 +818,9 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
     fsearch_list_view_get_selection_modifiers(view, &modify_selection, &extend_selection);
 
     int row_idx = fsearch_list_view_get_row_idx_for_y_view(view, y_view);
+    if (button_pressed == GDK_BUTTON_PRIMARY && n_press > 1 && is_row_idx_valid(view, prev_press_row_idx)) {
+        row_idx = prev_press_row_idx; // Adjust row index if double clicking and row has shifted under the pointer
+    }
 
     // In modify selection mode (i.e. while Ctrl is pressed) the selection must not be cleared
     if (!is_row_idx_valid(view, row_idx) && !modify_selection) {
@@ -793,6 +831,10 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
     gboolean extended_selection = FALSE;
 
     if (button_pressed == GDK_BUTTON_PRIMARY) {
+        view->press_x_view = x_view;
+        view->press_y_view = y_view;        
+        view->press_row_idx = row_idx;
+
         if (n_press == 1) {
             if (extend_selection) {
                 extended_selection = TRUE;
@@ -815,15 +857,25 @@ on_fsearch_list_view_multi_press_gesture_pressed(GtkGestureMultiPress *gesture,
                 fsearch_list_view_selection_toggle_silent(view, row_idx);
             }
             else {
-                view->cursor_idx = row_idx;
-                fsearch_list_view_selection_clear_silent(view);
-                fsearch_list_view_selection_toggle_silent(view, row_idx);
-                if (view->single_click_activate) {
-                    fsearch_list_view_emit_row_activated(view, x_view, row_idx);
+                gboolean is_selected = fsearch_list_view_is_selected(view, row_idx);
+
+                if (!is_selected) {
+                    view->cursor_idx = row_idx;
+                    fsearch_list_view_selection_clear_silent(view);
+                    fsearch_list_view_selection_toggle_silent(view, row_idx);
+                }
+
+                FsearchListViewColumn *col = fsearch_list_view_get_col_for_x_view(view, x_view);
+                if (col) {
+                    // Dragging only starts when the press lands on the name (icon + text) of an unselected row,
+                    // or anywhere on an already selected row. Otherwise it's a rubberband selection.
+                    view->drag_and_drop_started = is_selected || is_row_drag_position(view, row_idx, x_view);
                 }
             }
             fsearch_list_view_selection_changed(view);
-            fsearch_list_view_scroll_row_into_view(view, view->cursor_idx);
+            const int vscroll_before = get_vscroll_pos(view);
+            fsearch_list_view_scroll_row_into_view(view, row_idx);
+            view->press_scrolled_view = get_vscroll_pos(view) != vscroll_before;
         }
 
         if (n_press == 2 && !view->single_click_activate) {
@@ -858,14 +910,47 @@ on_fsearch_list_view_multi_press_gesture_released(GtkGestureMultiPress *gesture,
                                                   FsearchListView *view) {
     guint button_pressed = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
 
-    if (button_pressed > 3) {
+    view->drag_and_drop_started = FALSE;
+    
+    if (button_pressed != GDK_BUTTON_PRIMARY) {
         return;
     }
 
-    int row_idx = fsearch_list_view_get_row_idx_for_y_view(view, y);
-    if (row_idx < 0) {
+    // Selection of a single row is done on mouse release so we can identify single row selection vs start of drag and drop operation
+    // If the release is done after selection extention or modification, or as part of
+    // a rubberband selection, we don't reset the selection to a single row.
+
+    if(!view->single_row_selected)
+        return;
+
+    gboolean modify_selection;
+    gboolean extend_selection;
+
+    fsearch_list_view_get_selection_modifiers(view, &modify_selection, &extend_selection);
+
+    if(modify_selection || extend_selection)
+        return;
+
+    // Use the row from the press, not the release position: the press may have scrolled the view
+    const gint row_idx = view->press_row_idx;
+    if (!is_row_idx_valid(view, row_idx)) {
         return;
     }
+    view->cursor_idx = row_idx;
+    fsearch_list_view_selection_clear_silent(view);
+    fsearch_list_view_selection_toggle_silent(view, row_idx);
+    
+    const gboolean moved_past_threshold = gtk_drag_check_threshold(GTK_WIDGET(view),
+                                                                   (gint)view->press_x_view,
+                                                                   (gint)view->press_y_view,
+                                                                   (gint)x,
+                                                                   (gint)y);
+    if (view->single_click_activate && n_press == 1 && !moved_past_threshold) {
+        fsearch_list_view_emit_row_activated(view, x, row_idx);
+    }
+
+    fsearch_list_view_selection_changed(view);
+    gtk_widget_queue_draw(GTK_WIDGET(view));
 }
 
 static void
@@ -874,6 +959,9 @@ on_fsearch_list_view_bin_drag_gesture_end(GtkGestureDrag *gesture,
                                           gdouble offset_y,
                                           FsearchListView *view) {
     //  GdkEventSequence *sequence = gtk_gesture_single_get_current_sequence(GTK_GESTURE_SINGLE(gesture));
+
+    view->single_row_selected = view->rubberband_start_idx == view->rubberband_end_idx;
+
     if (view->rubberband_drag_mode) {
         view->rubberband_drag_mode = FALSE;
         view->rubberband_state = RUBBERBAND_SELECT_INACTIVE;
@@ -885,6 +973,7 @@ on_fsearch_list_view_bin_drag_gesture_end(GtkGestureDrag *gesture,
         view->rubberband_end_idx = UNSET_ROW;
         view->rubberband_extend = FALSE;
         view->rubberband_modify = FALSE;
+        view->drag_and_drop_started = FALSE;
         gtk_widget_queue_draw(GTK_WIDGET(view));
     }
 }
@@ -985,6 +1074,14 @@ update_rubberband_selection(FsearchListView *view) {
     if (!view->rubberband_drag_mode) {
         return;
     }
+
+    if (view->rubberband_state == RUBBERBAND_SELECT_WAITING && view->press_scrolled_view
+        && is_row_idx_valid(view, view->press_row_idx)) {
+        // The press may have scrolled the pressed row into view which makes the rubberband selection starting point
+        // look wrong. Adjust it to the horizontal middle of the scrolled into view row
+        view->rubberband_start_y_canvas = view->press_row_idx * view->row_height + view->row_height / 2;
+    }
+
     gdouble rubberband_drag_offset_x;
     gdouble rubberband_drag_offset_y;
     gtk_gesture_drag_get_offset(GTK_GESTURE_DRAG(view->rubberband_drag_gesture),
@@ -1091,6 +1188,19 @@ on_fsearch_list_view_bin_drag_gesture_update(GtkGestureDrag *gesture,
     //     return;
     // }
 
+    if (view->drag_and_drop_started) {
+        if (!gtk_drag_check_threshold(GTK_WIDGET(view), 0, 0, (gint)offset_x, (gint)offset_y)) {
+            return;
+        }
+        view->drag_and_drop_started = FALSE;
+        
+        // Pass on the event which triggered the drag
+        GdkEventSequence *sequence = gtk_gesture_single_get_current_sequence(GTK_GESTURE_SINGLE(gesture));
+        const GdkEvent *event = gtk_gesture_get_last_event(GTK_GESTURE(gesture), sequence);
+        g_signal_emit(view, signals[FSEARCH_LIST_VIEW_SIGNAL_DRAG], 0, event);
+        return;
+    }
+
     if (view->rubberband_drag_mode == FALSE) {
         return;
     }
@@ -1104,7 +1214,7 @@ on_fsearch_list_view_bin_drag_gesture_begin(GtkGestureDrag *gesture,
                                             gdouble start_x_view,
                                             gdouble start_y_view,
                                             FsearchListView *view) {
-    if (start_y_view > view->header_height && !view->single_click_activate) {
+    if (start_y_view > view->header_height) {
         if (!gtk_widget_has_focus(GTK_WIDGET(view))) {
             gtk_widget_grab_focus(GTK_WIDGET(view));
         }
@@ -1387,7 +1497,9 @@ on_fsearch_list_view_adjustment_changed(GtkAdjustment *adjustment, FsearchListVi
         // We don't receive motion events while scrolling, because the mouse cursor usually doesn't move,
         // but we still need to update the hovered index and rubberband, since the content below the cursor moves.
         update_hovered_idx_for_current_cursor_position(view);
-        update_rubberband_selection(view);
+        if (view->rubberband_state == RUBBERBAND_SELECT_ACTIVE) {
+            update_rubberband_selection(view);
+        }
     }
 }
 
@@ -1869,6 +1981,15 @@ fsearch_list_view_destroy(GtkWidget *widget) {
 }
 
 static void
+fsearch_list_view_finalize(GObject *obj) {
+    FsearchListView *view = FSEARCH_LIST_VIEW(obj);
+
+    g_clear_pointer(&view->row_drag_zone_array, g_free);
+
+    G_OBJECT_CLASS(fsearch_list_view_parent_class)->finalize(obj);
+}
+
+static void
 fsearch_list_view_class_init(FsearchListViewClass *klass) {
     GObjectClass *object_class = G_OBJECT_CLASS(klass);
     GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(klass);
@@ -1876,6 +1997,7 @@ fsearch_list_view_class_init(FsearchListViewClass *klass) {
 
     object_class->set_property = fsearch_list_view_set_property;
     object_class->get_property = fsearch_list_view_get_property;
+    object_class->finalize = fsearch_list_view_finalize;
 
     g_object_class_override_property(object_class, PROP_HADJUSTMENT, "hadjustment");
     g_object_class_override_property(object_class, PROP_VADJUSTMENT, "vadjustment");
@@ -1911,6 +2033,18 @@ fsearch_list_view_class_init(FsearchListViewClass *klass) {
                                                                    G_TYPE_INT,
                                                                    G_TYPE_INT);
 
+    signals[FSEARCH_LIST_VIEW_SIGNAL_DRAG] =
+        g_signal_new("on-drag",
+               G_TYPE_FROM_CLASS(klass),
+               G_SIGNAL_RUN_LAST,
+               0,
+               NULL,
+               NULL,
+               NULL,
+               G_TYPE_NONE,
+               1,
+               GDK_TYPE_EVENT | G_SIGNAL_TYPE_STATIC_SCOPE);
+
     gtk_widget_class_set_css_name(widget_class, "treeview");
 }
 
@@ -1931,6 +2065,8 @@ fsearch_list_view_init(FsearchListView *view) {
     view->highlight_cursor_idx = FALSE;
 
     view->extend_started_idx = UNSET_ROW;
+    view->press_row_idx = UNSET_ROW;
+    view->press_scrolled_view = FALSE;
 
     view->scroll_timeout = 0;
 
@@ -1987,6 +2123,9 @@ fsearch_list_view_init(FsearchListView *view) {
     gtk_style_context_add_class(style, GTK_STYLE_CLASS_VIEW);
     gtk_style_context_add_class(style, GTK_STYLE_CLASS_LINKED);
     // gtk_style_context_add_class(style, GTK_STYLE_CLASS_CELL);
+
+    view->row_drag_zone_array_size = DEFAULT_MAX_ROWS_IN_VIEWPORT;
+    view->row_drag_zone_array = g_new0(FsearchListViewDragZone, view->row_drag_zone_array_size);
 }
 
 FsearchListView *
@@ -2335,6 +2474,20 @@ fsearch_list_view_set_single_click_activate(FsearchListView *view, gboolean valu
         return;
     }
     view->single_click_activate = value;
+}
+
+void
+fsearch_list_view_set_row_drag_zone(FsearchListView *view, int32_t row, gint start_x, gint end_x) {
+    const gint num_rows_in_view = fsearch_list_view_num_rows_for_view_height(view);
+    const guint needed_size = num_rows_in_view > 0 ? (guint)num_rows_in_view * 2 : 0;
+    if (needed_size > view->row_drag_zone_array_size) {
+        view->row_drag_zone_array_size = needed_size;
+        view->row_drag_zone_array =
+            g_renew(FsearchListViewDragZone, view->row_drag_zone_array, needed_size);
+    }
+    FsearchListViewDragZone *zone = &view->row_drag_zone_array[row % view->row_drag_zone_array_size];
+    zone->start_x = start_x;
+    zone->end_x = end_x;
 }
 
 FsearchListViewColumn *

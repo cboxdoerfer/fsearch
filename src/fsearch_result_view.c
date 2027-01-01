@@ -398,7 +398,9 @@ fsearch_result_view_draw_row(FsearchResultView *result_view,
         cairo_rectangle(cr, x, rect->y, column->effective_width, rect->height);
         cairo_clip(cr);
         int32_t dx = 0;
-        int32_t dw = 0;
+        int32_t dw = 0;        
+        gint icon_start_x = 0;
+        gint icon_end_x = 0;
         pango_layout_set_attributes(layout, NULL);
 
         g_autofree char *text_autofree = NULL;
@@ -442,6 +444,8 @@ fsearch_result_view_draw_row(FsearchResultView *result_view,
                             dx += icon_size + 2 * ROW_PADDING_X;
                         }
                         dw += icon_size + 2 * ROW_PADDING_X;
+                        icon_start_x = x_icon;
+                        icon_end_x = x_icon + icon_size;
                         gtk_render_icon_surface(context,
                                                 cr,
                                                 icon_surface,
@@ -503,6 +507,22 @@ fsearch_result_view_draw_row(FsearchResultView *result_view,
         pango_layout_set_alignment(layout, column->alignment);
         pango_layout_set_ellipsize(layout, column->ellipsize_mode);
         gtk_render_layout(context, cr, x + ROW_PADDING_X + dx, rect->y + ROW_PADDING_Y, layout);
+
+        // Remember where the name (icon + text) ends, so a mouse drag starting inside that box
+        // becomes a drag and drop operation instead of a rubberband selection
+        if (column->type == DATABASE_INDEX_PROPERTY_NAME) {            
+            PangoRectangle text_rect = {0};
+            pango_layout_get_pixel_extents(layout, NULL, &text_rect);
+            gint drag_start_x = x + ROW_PADDING_X + dx + text_rect.x;
+            gint drag_end_x = drag_start_x + text_rect.width;
+            if (icon_end_x > icon_start_x) {
+                drag_start_x = MIN(drag_start_x, icon_start_x);
+                drag_end_x = MAX(drag_end_x, icon_end_x);
+            }            
+            drag_start_x = MAX(drag_start_x, x);
+            drag_end_x = MIN(drag_end_x, x + column->effective_width);
+            fsearch_list_view_set_row_drag_zone(result_view->list_view, row, drag_start_x, drag_end_x);
+        }
         x += column->effective_width;
         cairo_restore(cr);
     }
