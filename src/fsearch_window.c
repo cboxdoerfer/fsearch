@@ -33,6 +33,7 @@
 #include "fsearch_window.h"
 #include "fsearch_window_actions.h"
 #include <glib/gi18n.h>
+#include <math.h>
 
 struct _FsearchApplicationWindow {
     GtkApplicationWindow parent_instance;
@@ -51,6 +52,7 @@ struct _FsearchApplicationWindow {
     GtkWidget *overlay_results_empty;
     GtkWidget *overlay_results_sorting;
     GtkWidget *popover_update_button_stack;
+    GtkWidget *result_view_zoom_scale;
     GtkWidget *search_box;
     GtkWidget *search_button_revealer;
     GtkWidget *search_entry;
@@ -104,6 +106,9 @@ static void
 on_filter_combobox_changed(GtkComboBox *widget, gpointer user_data);
 
 static void
+on_result_view_zoom_changed(GtkRange *range, gpointer user_data);
+
+static void
 modify_selection(FsearchApplicationWindow *self, FsearchSelectionType type, int32_t start_idx, int32_t end_idx) {
     const guint win_id = gtk_application_window_get_id(GTK_APPLICATION_WINDOW(self));
     g_autoptr(FsearchDatabaseWork) work = fsearch_database_work_new_modify_selection(win_id, type, start_idx, end_idx);
@@ -114,6 +119,39 @@ static void
 redraw_listview(FsearchApplicationWindow *self) {
     g_assert(FSEARCH_IS_APPLICATION_WINDOW(self));
     gtk_widget_queue_draw(GTK_WIDGET(self->result_view->list_view));
+}
+
+static void
+fsearch_window_apply_result_view_zoom(FsearchApplicationWindow *win, gint zoom) {
+    zoom = CLAMP(zoom, FSEARCH_LIST_VIEW_ZOOM_LIST, FSEARCH_LIST_VIEW_ZOOM_MAX);
+    if (!win->result_view || !win->result_view->list_view) {
+        return;
+    }
+    if (win->result_view_zoom_scale) {
+        const gint current_zoom = (gint)lround(gtk_range_get_value(GTK_RANGE(win->result_view_zoom_scale)));
+        if (current_zoom != zoom) {
+            g_signal_handlers_block_by_func(win->result_view_zoom_scale, on_result_view_zoom_changed, win);
+            gtk_range_set_value(GTK_RANGE(win->result_view_zoom_scale), zoom);
+            g_signal_handlers_unblock_by_func(win->result_view_zoom_scale, on_result_view_zoom_changed, win);
+        }
+    }
+    fsearch_list_view_set_zoom(win->result_view->list_view, zoom);
+    if (win->listview_scrolled_window) {
+        gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(win->listview_scrolled_window),
+                                       zoom > FSEARCH_LIST_VIEW_ZOOM_LIST ? GTK_POLICY_NEVER : GTK_POLICY_AUTOMATIC,
+                                       GTK_POLICY_AUTOMATIC);
+    }
+}
+
+static void
+on_result_view_zoom_changed(GtkRange *range, gpointer user_data) {
+    FsearchApplicationWindow *win = user_data;
+    const gint zoom = CLAMP((gint)lround(gtk_range_get_value(range)),
+                            FSEARCH_LIST_VIEW_ZOOM_LIST,
+                            FSEARCH_LIST_VIEW_ZOOM_MAX);
+    FsearchConfig *config = fsearch_application_get_config(FSEARCH_APPLICATION_DEFAULT);
+    config->result_view_zoom = zoom;
+    fsearch_window_apply_result_view_zoom(win, zoom);
 }
 
 static FsearchFilter *
@@ -341,6 +379,7 @@ fsearch_window_apply_config(FsearchApplicationWindow *self) {
     }
     fsearch_application_window_apply_search_revealer_config(self);
     fsearch_application_window_apply_statusbar_revealer_config(self);
+    fsearch_window_apply_result_view_zoom(self, config->result_view_zoom);
     apply_filter_config(self);
 
     const uint32_t num_items = fsearch_application_get_num_db_entries(app);
@@ -589,6 +628,7 @@ perform_search(FsearchApplicationWindow *win) {
         fsearch_database_work_cancel(win->work_search);
     }
     g_clear_pointer(&win->work_search, fsearch_database_work_unref);
+    fsearch_result_view_reset_thumbnail_cache(win->result_view);
     win->work_search = fsearch_database_work_new_search(win_id,
                                                         query,
                                                         fsearch_list_view_get_sort_order(win->result_view->list_view),
@@ -994,6 +1034,11 @@ fsearch_application_window_init(FsearchApplicationWindow *self) {
     self->statusbar = GTK_WIDGET(fsearch_statusbar_new());
     gtk_box_pack_end(GTK_BOX(self->main_box), self->statusbar, FALSE, TRUE, 0);
 
+    gtk_range_set_round_digits(GTK_RANGE(self->result_view_zoom_scale), 0);
+    for (gint i = FSEARCH_LIST_VIEW_ZOOM_LIST; i <= FSEARCH_LIST_VIEW_ZOOM_MAX; i++) {
+        gtk_scale_add_mark(GTK_SCALE(self->result_view_zoom_scale), i, GTK_POS_BOTTOM, NULL);
+    }
+
     fsearch_window_actions_init(self);
     fsearch_application_window_init_listview(self);
     fsearch_application_window_init_overlays(self);
@@ -1089,6 +1134,7 @@ fsearch_application_window_class_init(FsearchApplicationWindowClass *klass) {
     gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, main_result_overlay);
     gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, menu_box);
     gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, popover_update_button_stack);
+    gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, result_view_zoom_scale);
     gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, search_box);
     gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, search_button_revealer);
     gtk_widget_class_bind_template_child(widget_class, FsearchApplicationWindow, search_entry);
@@ -1098,6 +1144,7 @@ fsearch_application_window_class_init(FsearchApplicationWindowClass *klass) {
     gtk_widget_class_bind_template_callback(widget_class, on_search_entry_activate);
     gtk_widget_class_bind_template_callback(widget_class, on_search_entry_changed);
     gtk_widget_class_bind_template_callback(widget_class, on_search_entry_key_press_event);
+    gtk_widget_class_bind_template_callback(widget_class, on_result_view_zoom_changed);
 }
 
 void
@@ -1224,6 +1271,7 @@ fsearch_application_window_prepare_shutdown(gpointer self) {
 
     if (win->result_view && win->result_view->list_view) {
         FsearchListView *list_view = win->result_view->list_view;
+        config->result_view_zoom = fsearch_list_view_get_zoom(list_view);
         config->sort_ascending = fsearch_list_view_get_sort_direction(list_view) == FSEARCH_SORT_DIRECTION_ASCENDING ? true : false;
 
         if (config->sort_by) {
