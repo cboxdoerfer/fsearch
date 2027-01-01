@@ -8,6 +8,10 @@
     border-top-width: 0px;
 }
 
+.fsearch-zoom-label {
+    opacity: 0.65;
+}
+
 .fsearch-statusbar-partial-results-label {
     color: @warning_color;
     font-weight: bold;

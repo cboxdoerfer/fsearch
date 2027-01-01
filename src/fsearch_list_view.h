@@ -8,6 +8,14 @@
 #define ROW_PADDING_Y 4
 #define ROW_PADDING_X 3
 
+#define FSEARCH_LIST_VIEW_ZOOM_LIST 0
+#define FSEARCH_LIST_VIEW_ZOOM_MAX 10
+
+#define GRID_ITEM_PADDING_X 8
+#define GRID_ITEM_PADDING_Y 8
+#define GRID_ITEM_LABEL_SPACING 6
+#define GRID_ITEM_MIN_WIDTH 112
+
 G_BEGIN_DECLS
 
 #define FSEARCH_TYPE_LIST_VIEW (fsearch_list_view_get_type())
@@ -127,6 +135,21 @@ fsearch_list_view_update(FsearchListView *view, uint32_t num_rows, int sort_orde
 
 void
 fsearch_list_view_set_config(FsearchListView *view, uint32_t num_rows, int sort_order, FsearchSortDirection sort_direction);
+
+void
+fsearch_list_view_set_zoom(FsearchListView *view, gint zoom);
+
+gint
+fsearch_list_view_get_zoom(FsearchListView *view);
+
+gboolean
+fsearch_list_view_is_grid(FsearchListView *view);
+
+gint
+fsearch_list_view_get_thumbnail_size(FsearchListView *view);
+
+gint
+fsearch_list_view_get_grid_label_height(FsearchListView *view);
 
 gint
 fsearch_list_view_get_cursor(FsearchListView *view);

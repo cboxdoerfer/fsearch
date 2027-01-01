@@ -122,6 +122,7 @@ static const FsearchKeyData INTERFACE_SECTION[] = {
     CONF_BOOL(show_statusbar, true),
     CONF_BOOL(show_filter, true),
     CONF_BOOL(show_search_button, false),
+    CONF_INT(result_view_zoom, 0),
     CONF_BOOL(show_listview_icons, true),
     CONF_BOOL(show_path_column, true),
     CONF_BOOL(show_type_column, false),
@@ -617,6 +618,7 @@ config_load(FsearchConfig *config) {
         g_debug("[config] loading...");
         // Interface
         CONFIG_LOAD_SECTION(key_file, "Interface", INTERFACE_SECTION, config);
+        config->result_view_zoom = CLAMP(config->result_view_zoom, 0, 10);
 
         // Warning Dialogs
         CONFIG_LOAD_SECTION(key_file, "Dialogs", DIALOG_SECTION, config);

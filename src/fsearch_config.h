@@ -87,6 +87,9 @@ struct _FsearchConfig {
     bool show_filter;
     bool show_search_button;
 
+    // Result view: 0 = detailed list, 1-10 = thumbnail grid with increasing size
+    int32_t result_view_zoom;
+
     // Columns
     bool show_listview_icons;
     bool show_path_column;

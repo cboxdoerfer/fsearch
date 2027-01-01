@@ -13,6 +13,11 @@ typedef struct {
     GHashTable *icon_cache;
     GHashTable *icon_loads;
 
+    GHashTable *thumbnail_cache;
+    GHashTable *thumbnail_loads;
+    GQueue thumbnail_lru;
+    gsize thumbnail_bytes;
+
     // remember the row height and scale factor from the last draw call
     // when it changes we need to reset the icon cache
     int32_t row_height;
@@ -32,6 +37,9 @@ fsearch_result_view_free(FsearchResultView *result_view);
 
 void
 fsearch_result_view_row_cache_reset(FsearchResultView *result_view);
+
+void
+fsearch_result_view_reset_thumbnail_cache(FsearchResultView *result_view);
 
 FsearchDatabaseEntryInfo *
 fsearch_result_view_get_entry_info(FsearchResultView *view, uint32_t row);

@@ -24,6 +24,13 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
   <!-- interface-license-type gplv2 -->
   <!-- interface-name FSearch -->
   <!-- interface-copyright Christian Boxd\303\266rfer -->
+  <object class="GtkAdjustment" id="result_view_zoom_adjustment">
+    <property name="lower">0</property>
+    <property name="upper">10</property>
+    <property name="value">0</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">1</property>
+  </object>
   <object class="GtkPopoverMenu" id="main_menu_popover">
     <property name="can-focus">False</property>
     <child>
@@ -554,6 +561,83 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
             <property name="expand">True</property>
             <property name="fill">True</property>
             <property name="position">1</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="result_view_zoom_box">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="halign">end</property>
+            <property name="margin-start">6</property>
+            <property name="margin-end">6</property>
+            <property name="margin-top">2</property>
+            <property name="margin-bottom">2</property>
+            <property name="spacing">6</property>
+            <child>
+              <object class="GtkImage">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="icon-name">image-x-generic-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Result view size</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="result_view_zoom_list_label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">List</property>
+                <style>
+                  <class name="fsearch-zoom-label"/>
+                </style>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkScale" id="result_view_zoom_scale">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="width-request">140</property>
+                <property name="tooltip-text" translatable="yes">Adjust the result view: 0 = list, 10 = largest thumbnails</property>
+                <property name="adjustment">result_view_zoom_adjustment</property>
+                <property name="digits">0</property>
+                <property name="draw-value">False</property>
+                <signal name="value-changed" handler="on_result_view_zoom_changed" object="FsearchApplicationWindow" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">2</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="result_view_zoom_thumbnails_label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Thumbnails</property>
+                <style>
+                  <class name="fsearch-zoom-label"/>
+                </style>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">3</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">2</property>
           </packing>
         </child>
       </object>
