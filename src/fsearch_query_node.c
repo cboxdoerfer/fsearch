@@ -116,6 +116,10 @@ fsearch_query_node_new_date_modified(FsearchQueryFlags flags,
     default:
         break;
     }
+    if (comp_type == FSEARCH_QUERY_NODE_COMPARISON_RANGE) {
+        // dm_end is the first second after the interval, but ranges include their last value
+        dm_end--;
+    }
     return new_numeric_node(dm_start,
                             dm_end,
                             comp_type,

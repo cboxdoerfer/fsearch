@@ -223,6 +223,12 @@ test_main(void) {
             {"size:abc abc", "test", false, 1000000, 0, false},
             // bug #388
             {"size:1kb..2kb", "test", false, 1000, 0, true},
+            // ranges include their last value
+            {"size:100..200", "test", false, 99, 0, false},
+            {"size:100..200", "test", false, 100, 0, true},
+            {"size:100..200", "test", false, 200, 0, true},
+            {"size:100..200", "test", false, 201, 0, false},
+            {"size:200..100", "test", false, 200, 0, false},
 
             {"regex:suffix$", "suffix prefix", false, 0, 0, false},
             {"regex:suffix$", "prefix suffix", false, 0, 0, true},
@@ -263,6 +269,10 @@ test_main(void) {
             {"depth:0", "/", false, 0, 0, true},
             {"depth:2", "/1/2/3", false, 0, 0, false},
             {"depth:3", "/1/2/3", false, 0, 0, true},
+            {"depth:1..2", "/1/2/3", false, 0, 0, false},
+            {"depth:2..3", "/1/2/3", false, 0, 0, true},
+            {"depth:3..4", "/1/2/3", false, 0, 0, true},
+            {"depth:4..5", "/1/2/3", false, 0, 0, false},
 
             {"path:d", "/a/b/c", false, 0, 0, false},
             {"path:a", "/a/b/c", false, 0, 0, true},
@@ -341,6 +351,10 @@ test_date_modified_comparison(void) {
         {"dm:<=2020", 2021, 1, 1, 0, 0, 0, false},
         {"dm:=2020", 2020, 12, 31, 23, 59, 59, true},
         {"dm:=2020", 2021, 1, 1, 0, 0, 0, false},
+        {"dm:2020..2021", 2019, 12, 31, 23, 59, 59, false},
+        {"dm:2020..2021", 2020, 1, 1, 0, 0, 0, true},
+        {"dm:2020..2021", 2021, 12, 31, 23, 59, 59, true},
+        {"dm:2020..2021", 2022, 1, 1, 0, 0, 0, false},
         {"dm:>2020-02", 2020, 2, 29, 12, 0, 0, false},
         {"dm:>2020-02", 2020, 3, 1, 0, 0, 0, true},
         {"dm:<=2020-02-29", 2020, 2, 29, 12, 0, 0, true},
@@ -369,6 +383,42 @@ test_date_modified_comparison(void) {
     g_assert_false(is_date_modified_match("dm:>2weeks", now - 21 * day));
     g_assert_false(is_date_modified_match("dm:<=2weeks", now - 7 * day));
     g_assert_true(is_date_modified_match("dm:<=2weeks", now - 21 * day));
+}
+
+static bool
+is_folder_match(const char *needle, uint32_t num_folders, uint32_t num_files) {
+    FsearchFilterManager *manager = fsearch_filter_manager_new_with_defaults();
+    FsearchQuery *q = fsearch_query_new(needle, NULL, manager, 0, "debug_query");
+    FsearchDatabaseEntry *folder = db_entry_new(0, "test", NULL, DATABASE_ENTRY_TYPE_FOLDER);
+    g_autoptr(GPtrArray) children = g_ptr_array_new_with_free_func((GDestroyNotify)db_entry_free);
+    for (uint32_t i = 0; i < num_folders; i++) {
+        g_ptr_array_add(children, db_entry_new(0, "folder", folder, DATABASE_ENTRY_TYPE_FOLDER));
+    }
+    for (uint32_t i = 0; i < num_files; i++) {
+        g_ptr_array_add(children, db_entry_new(0, "file", folder, DATABASE_ENTRY_TYPE_FILE));
+    }
+    FsearchQueryMatchData *match_data = fsearch_query_match_data_new(NULL, NULL);
+    fsearch_query_match_data_set_entry(match_data, folder);
+
+    const bool found = fsearch_query_match(q, match_data);
+    g_clear_pointer(&manager, fsearch_filter_manager_unref);
+    g_clear_pointer(&q, fsearch_query_unref);
+    g_clear_pointer(&match_data, fsearch_query_match_data_free);
+    g_clear_pointer(&children, g_ptr_array_unref);
+    g_clear_pointer(&folder, db_entry_free);
+    return found;
+}
+
+static void
+test_childcount_range(void) {
+    // The example from the user manual: 10 to 20 folders and any number of files
+    g_assert_false(is_folder_match("childfoldercount:10..20", 9, 3));
+    g_assert_true(is_folder_match("childfoldercount:10..20", 10, 3));
+    g_assert_true(is_folder_match("childfoldercount:10..20", 20, 3));
+    g_assert_false(is_folder_match("childfoldercount:10..20", 21, 3));
+    g_assert_true(is_folder_match("childfilecount:1..3", 20, 3));
+    g_assert_true(is_folder_match("childcount:1..5", 2, 3));
+    g_assert_false(is_folder_match("childcount:1..5", 3, 3));
 }
 
 static void
@@ -447,6 +497,7 @@ main(int argc, char *argv[]) {
     g_test_init(&argc, &argv, NULL);
     g_test_add_func("/FSearch/query/main", test_main);
     g_test_add_func("/FSearch/query/date_modified_comparison", test_date_modified_comparison);
+    g_test_add_func("/FSearch/query/childcount_range", test_childcount_range);
     g_test_add_func("/FSearch/query/mappings_turkic", test_turkic_case_mapping);
     g_test_add_func("/FSearch/query/mappings_german", test_german_case_mapping);
     return g_test_run();
