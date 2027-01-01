@@ -149,9 +149,22 @@ parse_explicit_date_time_constants(const char *str, struct tm *start, struct tm 
     return false;
 }
 
+static int
+dst_flag_for_type(const struct tm *tm, FsearchDateTimeType type) {
+    switch (type) {
+    case FSEARCH_DATE_TIME_TYPE_HOUR:
+    case FSEARCH_DATE_TIME_TYPE_MINUTE:
+    case FSEARCH_DATE_TIME_TYPE_SECOND:
+        return tm->tm_isdst;
+    default:
+        return -1;
+    }
+}
+
 static struct tm
 subtract_from_tm(struct tm tm, FsearchDateTimeType type, gint num) {
     struct tm tm_res = tm;
+    tm_res.tm_isdst = dst_flag_for_type(&tm, type);
 
     mktime(&tm);
 
@@ -190,9 +203,9 @@ static struct tm
 round_down_tm_with_date_time_accuracy(struct tm tm, FsearchDateTimeType type) {
     struct tm tm_res = {};
     tm_res.tm_mday = 1;
-    tm_res.tm_isdst = tm.tm_isdst;
 
     mktime(&tm);
+    tm_res.tm_isdst = dst_flag_for_type(&tm, type);
 
     switch (type) {
     case FSEARCH_DATE_TIME_TYPE_SECOND:
